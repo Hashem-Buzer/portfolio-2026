@@ -1,0 +1,99 @@
+/* Hero: name + intro on one side, the map on the other. */
+.hero {
+  display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(var(--space-6), 4vw, var(--space-16));
+  align-items: center; padding: clamp(var(--space-12), 10vh, var(--space-24)) 0 var(--space-24);
+}
+.hero-text { min-width: 0; }
+.hero-kicker { margin-block-end: var(--space-6); }
+.hero-name {
+  font: 700 clamp(48px, 9vw, 112px)/.92 var(--font-display); letter-spacing: -0.045em;
+  color: var(--ink); margin-block-end: var(--space-8); overflow-wrap: anywhere;
+}
+html[lang="ar"] .hero-name { font: 700 clamp(44px, 7vw, 80px)/1.15 var(--font-arabic); letter-spacing: 0; }
+/* Each word sits in its own clipped line so it can rise into place */
+.hero-line { display: block; overflow: hidden; padding-block-end: .06em; margin-block-end: -.06em; }
+.hero-word { display: inline-block; }
+.hero-lead {
+  font: 400 20px/1.5 var(--font-mono); letter-spacing: -0.01em; color: var(--ink-2);
+  max-width: 34ch;
+}
+html[lang="ar"] .hero-lead { font: 400 20px/1.7 var(--font-arabic); letter-spacing: 0; }
+
+/* ---------- Entrance: one choreographed sequence, nothing else on the page enters ---------- */
+@keyframes hero-rise { from { transform: translateY(105%); } }
+@keyframes hero-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes hero-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-kicker { animation: hero-in 500ms var(--ease-out) both; }
+  .hero-word { animation: hero-rise 700ms var(--ease-out) both; animation-delay: calc(90ms + var(--i) * 110ms); }
+  .hero-lead { animation: hero-in 600ms var(--ease-out) 360ms both; }
+  .hero-map { animation: hero-fade 900ms var(--ease-out) 200ms both; }
+  .hero-caption { animation: hero-fade 600ms var(--ease-out) 1400ms both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-kicker, .hero-lead, .hero-map { animation: hero-fade 300ms linear both; }
+}
+
+/* ---------- Map ---------- */
+.hero-map { min-width: 0; }
+.hero-caption { padding-block-start: var(--space-3); text-align: center; }
+
+.map { position: relative; width: 100%; aspect-ratio: 5 / 4; overflow: hidden; }
+.map-canvas {
+  position: absolute; inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 58%, transparent 100%);
+}
+.map-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
+
+/* Pins: Scene.jsx sets a physical translate(x, y) from the top-left, so these stay physical */
+.pin { position: absolute; top: 0; left: 0; pointer-events: none; will-change: transform; z-index: 1; }
+.pin-tag {
+  display: block; position: relative; transform: translate(8px, -50%);
+  padding: 2px 6px; white-space: nowrap; pointer-events: auto; cursor: default;
+  font: 500 12px/1.3 var(--font-mono); letter-spacing: -0.04em; text-transform: uppercase;
+  color: var(--muted); background: var(--ground); border: 1px solid var(--rule); border-radius: var(--radius-1);
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+[dir="rtl"] .pin-tag { transform: translate(calc(-100% - 8px), -50%); }
+/* Near the map edge Scene.jsx adds .flip, which puts the tag on the other side of its pin */
+.pin.flip .pin-tag { transform: translate(calc(-100% - 8px), -50%); }
+[dir="rtl"] .pin.flip .pin-tag { transform: translate(8px, -50%); }
+html[lang="ar"] .pin-tag { font: 600 13px/1.5 var(--font-arabic); letter-spacing: 0; text-transform: none; }
+/* The note opens with a short clip reveal when the place is lit */
+.pin-tag small {
+  display: block; font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-2);
+  width: 0; max-width: 28ch; white-space: normal;
+  max-height: 0; opacity: 0; overflow: hidden;
+}
+/* closed notes take no width, so the tag hugs the place name */
+.pin.on .pin-tag small { width: max-content; }
+html[lang="ar"] .pin-tag small { font-size: 12px; }
+.pin.home .pin-tag { color: var(--ink); }
+.pin.on { z-index: 2; }
+.pin.on .pin-tag { color: var(--ink); border-color: var(--rule-strong); }
+.pin.on .pin-tag small {
+  max-height: 6em; opacity: 1; margin-block-start: 2px;
+  transition: opacity var(--dur-base) var(--ease-out) 60ms;
+}
+@media (hover: hover) and (pointer: fine) { .pin-tag:hover { color: var(--ink); } }
+.pin-tag:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Pins wait for the dots to settle before they appear */
+@media (prefers-reduced-motion: no-preference) {
+  .pin { animation: hero-fade 500ms var(--ease-out) both; animation-delay: calc(900ms + var(--n, 0) * 70ms); }
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: var(--space-12); padding-block-start: var(--space-12); }
+  .map { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 720px) {
+  .hero { padding-block: var(--space-8) var(--space-16); }
+  .hero-lead { font-size: 18px; }
+  .pin-tag { font-size: 11px; padding: 1px 4px; }
+  .pin.on .pin-tag small { max-width: 22ch; width: auto; }
+  /* Too many labels for a phone map: show home and the active place; the rest stay tappable but unlabelled */
+  .pin:not(.home):not(.on) .pin-tag { opacity: 0; }
+  .pin:not(.home):not(.on) .pin-tag:focus-visible { opacity: 1; }
+}

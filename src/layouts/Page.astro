@@ -1,0 +1,60 @@
+---
+// One page, two languages. src/pages/index.astro renders English, src/pages/ar/index.astro Arabic.
+// Static parts render to plain HTML; interactive parts are React islands (src/islands.jsx).
+import '../tokens.css'
+import '../base.css'
+import { content } from '../content'
+import { Footer } from '../components/Chrome'
+import {
+  HeaderIsland, HeroIsland, WorkIsland, ExperienceIsland,
+  NowIsland, BackgroundIsland, ContactIsland,
+} from '../islands'
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props
+const c = content[lang]
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const enHref = `${base}/`
+const arHref = `${base}/ar/`
+const langHref = lang === 'en' ? arHref : enHref
+const description = lang === 'en'
+  ? 'Hashem Buzer: Product Manager and Software Engineer in Benghazi, Libya.'
+  : 'هاشم بوزر: مدير منتجات ومهندس برمجيات في بنغازي، ليبيا.'
+---
+<!doctype html>
+<html lang={lang} dir={c.dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f2f1ee" />
+    <title>{c.name}</title>
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="ar" href={arHref} />
+    <script is:inline>
+      // Set the saved theme before first paint (no flash)
+      try {
+        var d = document.documentElement
+        var t = localStorage.getItem('portfolio-theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        d.dataset.theme = t
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+      } catch (e) { document.documentElement.dataset.theme = 'light' }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <HeaderIsland client:load lang={lang} langHref={langHref} />
+    <main class="page">
+      <HeroIsland client:load lang={lang} />
+      <NowIsland client:visible lang={lang} />
+      <WorkIsland client:visible lang={lang} />
+      <ExperienceIsland client:visible lang={lang} />
+      <BackgroundIsland client:visible lang={lang} />
+      <ContactIsland client:visible lang={lang} />
+    </main>
+    <Footer c={c} />
+  </body>
+</html>

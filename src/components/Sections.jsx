@@ -1,0 +1,144 @@
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { links } from '../content'
+import { useLocalTime } from '../motion'
+import SectionHead from './SectionHead'
+import './Sections.css'
+
+const Globe = lazy(() => import('../Globe'))
+
+class GlobeBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? <div className="globe" /> : this.props.children }
+}
+
+// Strip the scheme for display: linkedin.com/in/...
+const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '')
+
+// Clipboard API first, then a hidden-textarea fallback for older or insecure contexts.
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
+}
+
+export function Now({ c }) {
+  return (
+    <section className="sec" id="now" aria-labelledby="now-title">
+      <SectionHead title={c.nowTitle} id="now-title" />
+      <div className="sec-body">
+        <ul className="now-list">
+          {c.now.map((item, i) => <li className="now-item" key={i}>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+export function Background({ c }) {
+  return (
+    <section className="sec" id="background" aria-labelledby="background-title">
+      <SectionHead title={c.bgTitle} id="background-title" />
+      <div className="sec-body">
+        <div className="bg-grid">
+          {c.bg.map((group) => (
+            <div className="bg-cell" key={group.h}>
+              <h3 className="label bg-head">{group.h}</h3>
+              <ul className="bg-items">
+                {group.items.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Contact({ c }) {
+  const [copy, setCopy] = useState('idle') // idle | copied | failed
+  const copyTimer = useRef(0)
+  useEffect(() => () => clearTimeout(copyTimer.current), [])
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const time = useLocalTime()
+
+  const onCopy = async () => {
+    const ok = await copyText(links.email)
+    clearTimeout(copyTimer.current)
+    setCopy(ok ? 'copied' : 'failed')
+    copyTimer.current = setTimeout(() => setCopy('idle'), ok ? 2000 : 4000)
+  }
+
+  const out = c.dir === 'rtl' ? '↖' : '↗'
+  const announce = copy === 'copied' ? c.ui.copiedAt : copy === 'failed' ? c.copyFailed : ''
+
+  return (
+    <section className="sec" id="contact" aria-labelledby="contact-title">
+      <SectionHead title={c.contactTitle} id="contact-title" />
+      <div className="sec-body contact">
+        <div className="contact-main">
+          <p className="contact-lead">{c.contactText}</p>
+          <div className="contact-email-row">
+            <a className="contact-email" href={`mailto:${links.email}`}><bdi dir="ltr">{links.email}</bdi></a>
+            <button type="button" className="contact-copy label" onClick={onCopy} data-state={copy}>
+              {/* keyed so each state swaps in with its own short entrance */}
+              <span key={copy} className="contact-copy-text">
+                {copy === 'copied' ? c.ui.copiedAt : c.ui.copyCode}
+              </span>
+            </button>
+          </div>
+          {copy === 'failed' && <p className="contact-note">{c.copyFailed}</p>}
+          <span className="sr-only" aria-live="polite">{announce}</span>
+          <ul className="contact-links">
+            <li>
+              <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
+                <span>LinkedIn</span>
+                <bdi dir="ltr" className="contact-url">{bare(links.linkedin)}</bdi>
+                <span className="contact-out" aria-hidden="true">{out}</span>
+              </a>
+            </li>
+            <li>
+              <a href={links.github} target="_blank" rel="noopener noreferrer">
+                <span>GitHub</span>
+                <bdi dir="ltr" className="contact-url">{bare(links.github)}</bdi>
+                <span className="contact-out" aria-hidden="true">{out}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <figure className="contact-globe">
+          <GlobeBoundary>
+            {mounted ? (
+              <Suspense fallback={<div className="globe" />}>
+                <Globe />
+              </Suspense>
+            ) : <div className="globe" />}
+          </GlobeBoundary>
+          <figcaption className="label contact-where">
+            <span>{c.places.benghazi}</span>
+            <bdi dir="ltr" className="contact-coord">32.12°N 20.07°E</bdi>
+            <span>{c.localTime} <bdi dir="ltr" className="contact-time">{time ?? '--:--'}</bdi></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  )
+}
