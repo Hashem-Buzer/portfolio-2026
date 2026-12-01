@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Tailwind's reset sits in a cascade layer, so the unlayered tokens.css and base.css still win. */
+
+/* The site switches themes with html[data-theme], not a .dark class. */
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/*
+  shadcn components read --color-* names. Point each one straight at the portfolio's own
+  tokens (src/tokens.css), so light/dark switching and the orange accent come for free.
+  Do not redefine --accent or --muted here: tokens.css already owns those names.
+*/
+:root {
+  --ui-font: var(--font-mono);
+  --danger: #c8321e;
+  --radius: var(--radius-1);
+}
+html[lang="ar"] {
+  --ui-font: var(--font-arabic);
+}
+[data-theme="dark"] {
+  --danger: #ff5a45;
+}
+
+@theme inline {
+  --font-sans: var(--ui-font);
+  --font-heading: var(--font-display);
+
+  --color-background: var(--ground);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--surface);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-border: var(--rule);
+  --color-input: var(--rule);
+  --color-ring: var(--focus);
+
+  --color-chart-1: var(--accent);
+  --color-chart-2: var(--accent-ink);
+  --color-chart-3: var(--ink-2);
+  --color-chart-4: var(--muted);
+  --color-chart-5: var(--map-dot);
+
+  --color-sidebar: var(--ground);
+  --color-sidebar-foreground: var(--ink);
+  --color-sidebar-primary: var(--accent);
+  --color-sidebar-primary-foreground: var(--on-accent);
+  --color-sidebar-accent: var(--surface);
+  --color-sidebar-accent-foreground: var(--ink);
+  --color-sidebar-border: var(--rule);
+  --color-sidebar-ring: var(--focus);
+
+  /* Square, technical look: every rounded-* step is the 2px token. rounded-full stays a circle. */
+  --radius-sm: var(--radius-1);
+  --radius-md: var(--radius-1);
+  --radius-lg: var(--radius-1);
+  --radius-xl: var(--radius-1);
+  --radius-2xl: var(--radius-1);
+  --radius-3xl: var(--radius-1);
+  --radius-4xl: var(--radius-1);
+
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
