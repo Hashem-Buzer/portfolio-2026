@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { projects } from '@/data/projects'
@@ -89,7 +89,7 @@ function WorkFilter({ c, value, onChange }) {
           <ToggleGroupItem
             key={k}
             value={k}
-            className={`work-filter-item text-muted-foreground aria-pressed:text-foreground ${latin ? 'text-xs tracking-tight uppercase' : 'text-sm'}`}
+            className={`work-filter-item text-muted-foreground aria-pressed:text-foreground ${latin ? 'text-xs tracking-wider uppercase' : 'text-sm'}`}
           >
             {f[k]}
           </ToggleGroupItem>
@@ -104,6 +104,21 @@ function WorkFilter({ c, value, onChange }) {
 export function Work({ c, lang, active, onActive }) {
   const f = c.workFilter
   const [kind, setKind] = useState('all')
+  // The picked tab lives in the link (?kind=product#work), so a filtered list can be shared.
+  // Read after mount, not in useState: the server renders "all", and hydration must match it.
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get('kind')
+    if (KINDS.includes(k)) setKind(k)
+  }, [])
+  const pick = (k) => {
+    setKind(k)
+    const url = new URL(window.location.href)
+    if (k === 'all') url.searchParams.delete('kind')
+    else url.searchParams.set('kind', k)
+    url.hash = 'work'
+    // replace, not push: each click is not a new step for the Back button
+    window.history.replaceState(null, '', url)
+  }
   const rows = (projects[lang] ?? projects.en)
     .filter((w) => kind === 'all' || w.kind === kind)
     .map((w) => ({
@@ -114,7 +129,7 @@ export function Work({ c, lang, active, onActive }) {
     <section className="sec" id="work" aria-labelledby="work-title">
       <SectionHead title={c.workTitle} id="work-title" />
       <div className="sec-body">
-        <WorkFilter c={c} value={kind} onChange={setKind} />
+        <WorkFilter c={c} value={kind} onChange={pick} />
         <p className="sr-only" aria-live="polite">{`${f.shown} ${rows.length}`}</p>
         {rows.length === 0 ? (
           <div className="rows-state glass"><p>{f.empty}</p></div>

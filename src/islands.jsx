@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { content } from './content'
 import { useTheme } from './theme'
-import { Header } from './components/Chrome'
+import Header from './components/Header'
 import Hero from './components/Hero'
 import { Work, Experience } from './components/Rows'
 import { Now, Background, Contact } from './components/Sections'

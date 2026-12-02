@@ -4,6 +4,7 @@
 // below drop the toolbar and fit the sheet to A4.
 import '../styles/global.css'
 import '../base.css'
+import { ArrowLeft, ArrowRight, Download } from 'lucide-react'
 import { content, links } from '../content'
 import { projects } from '../data/projects'
 import { roles, type Role } from '../data/roles'
@@ -48,11 +49,13 @@ const sep = lang === 'ar' ? '، ' : ', '
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&display=swap" rel="stylesheet" />
   </head>
   <body class="cv-body">
     <header class="cv-bar">
-      <a class="cv-back label" href={`${home}#contact`}>{lang === 'ar' ? '→' : '←'} {t.back}</a>
+      <a class="cv-back label" href={`${home}#contact`}>{lang === 'ar' ? <ArrowRight size="1em" aria-hidden="true" /> : <ArrowLeft size="1em" aria-hidden="true" />}{t.back}</a>
       <nav class="cv-roles" aria-label={t.other}>
         {roles.map((r) => (
           <a class="label" href={at(lang, r.slug)} aria-current={r.slug === role.slug ? 'page' : undefined}>{r.title[lang]}</a>
@@ -60,7 +63,7 @@ const sep = lang === 'ar' ? '، ' : ', '
       </nav>
       <div class="cv-actions">
         <a class="label" href={at(otherLang, role.slug)} hreflang={otherLang}>{c.switchTo}</a>
-        <button type="button" class="cv-print label" onclick="window.print()">{t.save}</button>
+        <button type="button" class="cv-print label" onclick="window.print()"><Download size="1em" aria-hidden="true" />{t.save}</button>
       </div>
     </header>
 
@@ -138,6 +141,7 @@ const sep = lang === 'ar' ? '، ' : ', '
   .cv-roles a { color: var(--muted); }
   .cv-roles a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .cv-actions { display: flex; align-items: center; gap: var(--space-4); }
+  .cv-back, .cv-print { display: inline-flex; align-items: center; gap: var(--space-2); }
   .cv-print {
     min-height: var(--space-8); padding: 0 var(--space-4); border-radius: 999px; cursor: pointer;
     background: var(--ink); color: var(--ground); border: 0;
@@ -153,11 +157,11 @@ const sep = lang === 'ar' ? '، ' : ', '
     max-width: 210mm; margin: 0 auto; padding: 10mm 13mm;
     background: var(--paper); color: var(--p-ink);
     box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 12px 40px rgb(0 0 0 / .08);
-    font: 400 8.6pt/1.4 var(--font-mono);
+    font: 400 8.6pt/1.4 var(--font-text);
   }
   html[lang="ar"] .cv-sheet { font: 400 8.6pt/1.55 var(--font-arabic); }
   .cv-sheet .label { color: var(--p-muted); }
-  .cv-name { font: 700 22pt/1 var(--font-display); letter-spacing: -0.04em; margin-top: 2mm; }
+  .cv-name { font: 700 22pt/1 var(--font-display); letter-spacing: var(--track-display); margin-top: 2mm; }
   html[lang="ar"] .cv-name { font: 700 24pt/1.2 var(--font-arabic); letter-spacing: 0; }
   .cv-role { font-size: 12pt; font-weight: 500; margin-top: 1.5mm; }
   .cv-contact { display: flex; flex-wrap: wrap; gap: 0 4mm; margin-top: 3mm; color: var(--p-ink-2); font-size: 7.8pt; }

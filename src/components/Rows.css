@@ -20,7 +20,7 @@
 }
 .row-btn:focus-visible { outline-offset: -2px; }
 .row-title {
-  font: 500 var(--text-lg)/1.25 var(--font-mono); letter-spacing: -0.02em; color: var(--ink); min-width: 0;
+  font: 500 var(--text-lg)/1.25 var(--font-text); letter-spacing: var(--track-text); color: var(--ink); min-width: 0;
   transition: transform var(--dur-base) var(--ease-out);
 }
 .row-meta, .row-place { font-size: var(--text-sm); line-height: 1.4; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
@@ -65,7 +65,7 @@
   display: grid; row-gap: var(--space-4); max-width: 68ch;
   padding: 0 var(--space-6) var(--space-6);
 }
-.row-desc { font: 400 var(--text-base)/1.6 var(--font-mono); color: var(--ink); }
+.row-desc { font: 400 var(--text-base)/1.6 var(--font-text); color: var(--ink); }
 .row-points { display: grid; gap: var(--space-1); }
 .row-points li {
   display: grid; grid-template-columns: 2ch minmax(0, 1fr); column-gap: var(--space-2);

@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ArrowUpLeft, ArrowUpRight, Check, Copy, FileText } from 'lucide-react'
 import { links } from '../content'
 import { roles } from '../data/roles'
 import { useLocalTime } from '../motion'
@@ -87,7 +88,8 @@ export function Contact({ c, lang }) {
     copyTimer.current = setTimeout(() => setCopy('idle'), ok ? 2000 : 4000)
   }
 
-  const out = c.dir === 'rtl' ? '↖' : '↗'
+  // the arrow points outward, the way the line reads: up-right in English, up-left in Arabic
+  const Out = c.dir === 'rtl' ? ArrowUpLeft : ArrowUpRight
   const cvBase = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'ar' ? '/ar' : ''}/resume/`
   const announce = copy === 'copied' ? c.ui.copiedAt : copy === 'failed' ? c.copyFailed : ''
 
@@ -108,6 +110,7 @@ export function Contact({ c, lang }) {
               <button type="button" className="contact-copy label glass-chip" onClick={onCopy} data-state={copy}>
                 {/* keyed so each state swaps in with its own short entrance */}
                 <span key={copy} className="contact-copy-text">
+                  {copy === 'copied' ? <Check size="1em" aria-hidden="true" /> : <Copy size="1em" aria-hidden="true" />}
                   {copy === 'copied' ? c.ui.copiedAt : c.ui.copyCode}
                 </span>
               </button>
@@ -117,21 +120,21 @@ export function Contact({ c, lang }) {
               <a href={`https://wa.me/${links.whatsapp}?text=${encodeURIComponent(c.waHello)}`} target="_blank" rel="noopener noreferrer">
                 <span>WhatsApp</span>
                 <bdi dir="ltr" className="contact-url">{links.whatsappShown}</bdi>
-                <span className="contact-out" aria-hidden="true">{out}</span>
+                <span className="contact-out" aria-hidden="true"><Out size="1em" /></span>
               </a>
             </li>
             <li>
               <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
                 <span>LinkedIn</span>
                 <bdi dir="ltr" className="contact-url">{bare(links.linkedin)}</bdi>
-                <span className="contact-out" aria-hidden="true">{out}</span>
+                <span className="contact-out" aria-hidden="true"><Out size="1em" /></span>
               </a>
             </li>
             <li>
               <a href={links.github} target="_blank" rel="noopener noreferrer">
                 <span>GitHub</span>
                 <bdi dir="ltr" className="contact-url">{bare(links.github)}</bdi>
-                <span className="contact-out" aria-hidden="true">{out}</span>
+                <span className="contact-out" aria-hidden="true"><Out size="1em" /></span>
               </a>
             </li>
           </ul>
@@ -139,7 +142,7 @@ export function Contact({ c, lang }) {
           <span className="sr-only" aria-live="polite">{announce}</span>
           {/* Résumé by need: one page per role, built from the same data as this site */}
           <nav className="contact-cv" aria-labelledby="contact-cv-title">
-            <h3 className="label" id="contact-cv-title">{c.cvTitle}</h3>
+            <h3 className="label contact-cv-title" id="contact-cv-title"><FileText size="1em" aria-hidden="true" />{c.cvTitle}</h3>
             <ul className="contact-cv-roles">
               {roles.map((r) => (
                 <li key={r.slug}>

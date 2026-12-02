@@ -5,7 +5,7 @@ import '../styles/global.css'
 import '../base.css'
 import '../glass.css'
 import { content } from '../content'
-import { Footer } from '../components/Chrome'
+import Footer from '../components/Footer.astro'
 import {
   HeaderIsland, HeroIsland, WorkIsland, ExperienceIsland,
   NowIsland, BackgroundIsland, ContactIsland,
@@ -44,9 +44,13 @@ const description = lang === 'en'
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <!-- The target of every "#top" link (HB mark, Back to top). Not the header: it is sticky, so it is always in view. -->
+    <div id="top"></div>
     <HeaderIsland client:load lang={lang} langHref={langHref} />
     <main class="page">
       <HeroIsland client:load lang={lang} />
@@ -56,7 +60,7 @@ const description = lang === 'en'
       <BackgroundIsland client:visible lang={lang} />
       <ContactIsland client:visible lang={lang} />
     </main>
-    <Footer c={c} />
+    <Footer lang={lang} />
     <script is:inline>
       // Liquid glass sheen: tell the glass under a fine pointer where the light is.
       // One listener for the page, at most one style write per frame.

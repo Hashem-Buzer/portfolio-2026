@@ -6,7 +6,7 @@
 .hero-text { min-width: 0; }
 .hero-kicker { margin-block-end: var(--space-6); }
 .hero-name {
-  font: 700 clamp(var(--text-5xl), 9vw, var(--text-10xl))/.92 var(--font-display); letter-spacing: -0.045em;
+  font: 700 clamp(var(--text-5xl), 9vw, var(--text-10xl))/.92 var(--font-display); letter-spacing: var(--track-display);
   color: var(--ink); margin-block-end: var(--space-8); overflow-wrap: anywhere;
 }
 html[lang="ar"] .hero-name { font: 700 clamp(var(--text-5xl), 7vw, var(--text-8xl))/1.15 var(--font-arabic); letter-spacing: 0; }
@@ -14,7 +14,7 @@ html[lang="ar"] .hero-name { font: 700 clamp(var(--text-5xl), 7vw, var(--text-8x
 .hero-line { display: block; overflow: hidden; padding-block-end: .06em; margin-block-end: -.06em; }
 .hero-word { display: inline-block; }
 .hero-lead {
-  font: 400 var(--text-lg)/1.5 var(--font-mono); letter-spacing: -0.01em; color: var(--ink-2);
+  font: 400 var(--text-lg)/1.5 var(--font-text); letter-spacing: var(--track-text); color: var(--ink-2);
   max-width: 34ch;
 }
 html[lang="ar"] .hero-lead { font: 400 var(--text-lg)/1.7 var(--font-arabic); letter-spacing: 0; }
@@ -52,7 +52,7 @@ html[lang="ar"] .hero-lead { font: 400 var(--text-lg)/1.7 var(--font-arabic); le
 .pin-tag {
   display: block; position: relative; transform: translate(var(--space-2), -50%);
   padding: var(--space-1) var(--space-2); white-space: nowrap; pointer-events: auto; cursor: default;
-  font: 500 var(--text-xs)/1.3 var(--font-mono); letter-spacing: -0.04em; text-transform: uppercase;
+  font: 500 var(--text-xs)/1.3 var(--font-text); letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--muted); border-radius: var(--radius-md);
   /* small glass chip: frosted, rimmed, a touch more opaque than panels so labels stay legible */
   background: var(--glass-fill-strong);
