@@ -6,6 +6,9 @@ export const links = {
   email: 'hbuzer.work@gmail.com',
   github: 'https://github.com/Hashem-Buzer',
   linkedin: 'https://www.linkedin.com/in/hashem-buzer',
+  // wa.me needs digits only, with country code, no + or spaces
+  whatsapp: '218926328512',
+  whatsappShown: '+218 92 632 8512',
 }
 
 export const content = {
@@ -141,7 +144,8 @@ export const content = {
     ],
 
     contactTitle: 'Contact',
-    contactText: 'The quickest way to reach me is email.',
+    contactText: 'Email or WhatsApp, whichever is easier for you.',
+    waHello: 'Hi Hashem, I saw your portfolio and would like to talk about ',
     copy: 'Copy',
     copied: 'Copied',
     copyFailed: 'Copy failed, select the address instead',
@@ -280,7 +284,8 @@ export const content = {
     ],
 
     contactTitle: 'تواصل',
-    contactText: 'أسرع طريقة للتواصل معي هي البريد الإلكتروني.',
+    contactText: 'راسلني على البريد أو واتساب، الأسهل لك.',
+    waHello: 'مرحبًا هاشم، اطلعت على موقعك وأود الحديث عن ',
     copy: 'نسخ',
     copied: 'تم النسخ',
     copyFailed: 'تعذّر النسخ، حدّد العنوان بدلًا من ذلك',

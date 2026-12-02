@@ -109,6 +109,14 @@ export function Contact({ c }) {
           <span className="sr-only" aria-live="polite">{announce}</span>
           <ul className="contact-links">
             <li>
+              {/* wa.me opens WhatsApp (app or web) with the first message already typed */}
+              <a href={`https://wa.me/${links.whatsapp}?text=${encodeURIComponent(c.waHello)}`} target="_blank" rel="noopener noreferrer">
+                <span>WhatsApp</span>
+                <bdi dir="ltr" className="contact-url">{links.whatsappShown}</bdi>
+                <span className="contact-out" aria-hidden="true">{out}</span>
+              </a>
+            </li>
+            <li>
               <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
                 <span>LinkedIn</span>
                 <bdi dir="ltr" className="contact-url">{bare(links.linkedin)}</bdi>
