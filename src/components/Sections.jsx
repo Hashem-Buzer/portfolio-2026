@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { links } from '../content'
+import { roles } from '../data/roles'
 import { useLocalTime } from '../motion'
 import SectionHead from './SectionHead'
 import './Sections.css'
@@ -71,7 +72,7 @@ export function Background({ c }) {
   )
 }
 
-export function Contact({ c }) {
+export function Contact({ c, lang }) {
   const [copy, setCopy] = useState('idle') // idle | copied | failed
   const copyTimer = useRef(0)
   useEffect(() => () => clearTimeout(copyTimer.current), [])
@@ -87,6 +88,7 @@ export function Contact({ c }) {
   }
 
   const out = c.dir === 'rtl' ? '↖' : '↗'
+  const cvBase = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'ar' ? '/ar' : ''}/resume/`
   const announce = copy === 'copied' ? c.ui.copiedAt : copy === 'failed' ? c.copyFailed : ''
 
   return (
@@ -96,18 +98,20 @@ export function Contact({ c }) {
       <div className="sec-body contact glass glass--live">
         <div className="contact-main">
           <p className="contact-lead">{c.contactText}</p>
-          <div className="contact-email-row">
-            <a className="contact-email" href={`mailto:${links.email}`}><bdi dir="ltr">{links.email}</bdi></a>
-            <button type="button" className="contact-copy label glass-chip" onClick={onCopy} data-state={copy}>
-              {/* keyed so each state swaps in with its own short entrance */}
-              <span key={copy} className="contact-copy-text">
-                {copy === 'copied' ? c.ui.copiedAt : c.ui.copyCode}
-              </span>
-            </button>
-          </div>
-          {copy === 'failed' && <p className="contact-note">{c.copyFailed}</p>}
-          <span className="sr-only" aria-live="polite">{announce}</span>
           <ul className="contact-links">
+            {/* same row as the others; Copy takes the arrow's place at the end */}
+            <li className="contact-email-item">
+              <a href={`mailto:${links.email}`}>
+                <span>{c.emailLabel}</span>
+                <bdi dir="ltr" className="contact-url">{links.email}</bdi>
+              </a>
+              <button type="button" className="contact-copy label glass-chip" onClick={onCopy} data-state={copy}>
+                {/* keyed so each state swaps in with its own short entrance */}
+                <span key={copy} className="contact-copy-text">
+                  {copy === 'copied' ? c.ui.copiedAt : c.ui.copyCode}
+                </span>
+              </button>
+            </li>
             <li>
               {/* wa.me opens WhatsApp (app or web) with the first message already typed */}
               <a href={`https://wa.me/${links.whatsapp}?text=${encodeURIComponent(c.waHello)}`} target="_blank" rel="noopener noreferrer">
@@ -131,6 +135,19 @@ export function Contact({ c }) {
               </a>
             </li>
           </ul>
+          {copy === 'failed' && <p className="contact-note">{c.copyFailed}</p>}
+          <span className="sr-only" aria-live="polite">{announce}</span>
+          {/* Résumé by need: one page per role, built from the same data as this site */}
+          <nav className="contact-cv" aria-labelledby="contact-cv-title">
+            <h3 className="label" id="contact-cv-title">{c.cvTitle}</h3>
+            <ul className="contact-cv-roles">
+              {roles.map((r) => (
+                <li key={r.slug}>
+                  <a className="glass-chip" href={`${cvBase}${r.slug}/`}>{r.title[lang]}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
         <figure className="contact-globe">

@@ -32,22 +32,8 @@ html[lang="ar"] .bg-items li { font: 400 var(--text-base)/1.8 var(--font-arabic)
 .contact-lead { font: 400 var(--text-lg)/1.45 var(--font-mono); letter-spacing: -0.01em; color: var(--ink-2); max-width: 40ch; }
 html[lang="ar"] .contact-lead { font: 400 var(--text-lg)/1.8 var(--font-arabic); letter-spacing: 0; }
 
-/* spans the full column so Copy lines up with the link arrows below */
-.contact-email-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.contact-copy { flex: none; }
-.contact-email {
-  /* one line beside the Copy button: size follows the column width */
-  font: 700 min(var(--text-2xl), 5.6cqi)/1.1 var(--font-display); letter-spacing: -0.04em;
-  color: var(--ink); text-decoration: none; white-space: nowrap;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-  transition: color var(--dur-fast) var(--ease-out), background-size var(--dur-base) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .contact-email:hover { color: var(--accent-ink); background-size: 100% 2px; }
-}
-
 .contact-copy {
-  display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-3);
+  flex: none; display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-3);
   color: var(--ink);
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
@@ -61,7 +47,7 @@ html[lang="ar"] .contact-lead { font: 400 var(--text-lg)/1.8 var(--font-arabic);
 @media (prefers-reduced-motion: no-preference) {
   .contact-copy-text { display: inline-block; animation: swap-in 180ms var(--ease-out); }
 }
-.contact-note { font: 400 var(--text-sm)/1.5 var(--font-mono); color: var(--ink); margin-block-start: calc(-1 * var(--space-6)); }
+.contact-note { font: 400 var(--text-sm)/1.5 var(--font-mono); color: var(--ink); margin-block-start: calc(-1 * var(--space-4)); }
 html[lang="ar"] .contact-note { font-family: var(--font-arabic); }
 
 .contact-links li + li { border-top: 1px solid var(--glass-line); }
@@ -70,6 +56,10 @@ html[lang="ar"] .contact-note { font-family: var(--font-arabic); }
   padding: var(--space-3) 0; text-decoration: none; color: var(--ink);
   font: 500 var(--text-base)/1.4 var(--font-mono); letter-spacing: -0.02em;
 }
+/* email row: the link fills the row, Copy sits where the other rows have their arrow */
+.contact-email-item { display: flex; align-items: center; gap: var(--space-4); }
+.contact-email-item a { flex: 1; grid-template-columns: 12ch minmax(0, 1fr); }
+html[lang="ar"] .contact-email-item a > span { font-family: var(--font-arabic); font-weight: 600; letter-spacing: 0; }
 .contact-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--muted); }
 .contact-out { color: var(--muted); transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
@@ -103,4 +93,19 @@ html[lang="ar"] .contact-note { font-family: var(--font-arabic); }
   .now-item, .contact-lead { font-size: var(--text-base); }
   html[lang="ar"] .now-item, html[lang="ar"] .contact-lead { font-size: var(--text-base); }
   .contact-links a { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .contact-email-item a { grid-template-columns: auto minmax(0, 1fr); }
+}
+
+/* Résumé by need: role chips under the links */
+.contact-cv { display: grid; gap: var(--space-3); padding-block-start: var(--space-2); }
+.contact-cv-roles { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.contact-cv-roles a {
+  display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-3);
+  color: var(--ink); text-decoration: none; font: 500 var(--text-sm)/1.3 var(--font-mono); letter-spacing: -0.02em;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+html[lang="ar"] .contact-cv-roles a { font: 500 var(--text-sm)/1.5 var(--font-arabic); letter-spacing: 0; }
+.contact-cv-roles a:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .contact-cv-roles a:hover { background: var(--ink); color: var(--ground); }
 }

@@ -1,0 +1,202 @@
+---
+// One-page résumé for one role, built at build time from content.js, projects.ts and roles.ts.
+// No React: it is a document. "Save as PDF" is the browser's print dialog; print.css-style rules
+// below drop the toolbar and fit the sheet to A4.
+import '../styles/global.css'
+import '../base.css'
+import { content, links } from '../content'
+import { projects } from '../data/projects'
+import { roles, type Role } from '../data/roles'
+
+interface Props { lang: 'en' | 'ar'; role: Role }
+const { lang, role } = Astro.props
+const c = content[lang]
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const home = lang === 'en' ? `${base}/` : `${base}/ar/`
+const at = (l: 'en' | 'ar', slug: string) => `${base}${l === 'ar' ? '/ar' : ''}/resume/${slug}/`
+const otherLang = lang === 'en' ? 'ar' : 'en'
+
+const t = {
+  en: { experience: 'Experience', projects: 'Selected projects', skills: 'Skills', education: 'Education', recognition: 'Recognition', languages: 'Languages', also: 'Also', save: 'Save as PDF', back: 'Back to the site', for: 'Résumé for', other: 'Other roles' },
+  ar: { experience: 'الخبرات', projects: 'مشاريع مختارة', skills: 'المهارات', education: 'التعليم', recognition: 'الإنجازات', languages: 'اللغات', also: 'خبرات أخرى', save: 'حفظ PDF', back: 'العودة إلى الموقع', for: 'سيرة ذاتية لوظيفة', other: 'وظائف أخرى' },
+}[lang]
+
+// at most four jobs in full and three points each, so the page fits one A4 sheet
+const exp = role.exp.slice(0, 4).map((id) => c.exp.find((e) => e.id === id)!).filter(Boolean)
+const also = c.exp.filter((e) => !exp.includes(e))
+// projects.ts keeps the same order in both languages, so the English title finds the index
+const proj = role.projects.map((title) => projects[lang][projects.en.findIndex((p) => p.title === title)]).filter(Boolean)
+const bgAt = (i: number) => c.bg[i].items
+const recognition = role.recognition.map((i) => bgAt(1)[i])
+const title = role.title[lang]
+const sep = lang === 'ar' ? '، ' : ', '
+---
+<!doctype html>
+<html lang={lang} dir={c.dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>{c.name}{sep}{title}</title>
+    <link rel="alternate" hreflang={otherLang} href={at(otherLang, role.slug)} />
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('portfolio-theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      } catch (e) { document.documentElement.dataset.theme = 'light' }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="cv-body">
+    <header class="cv-bar">
+      <a class="cv-back label" href={`${home}#contact`}>{lang === 'ar' ? '→' : '←'} {t.back}</a>
+      <nav class="cv-roles" aria-label={t.other}>
+        {roles.map((r) => (
+          <a class="label" href={at(lang, r.slug)} aria-current={r.slug === role.slug ? 'page' : undefined}>{r.title[lang]}</a>
+        ))}
+      </nav>
+      <div class="cv-actions">
+        <a class="label" href={at(otherLang, role.slug)} hreflang={otherLang}>{c.switchTo}</a>
+        <button type="button" class="cv-print label" onclick="window.print()">{t.save}</button>
+      </div>
+    </header>
+
+    <main class="cv-sheet">
+      <header class="cv-head">
+        <p class="label">{t.for}</p>
+        <h1 class="cv-name">{c.name}</h1>
+        <p class="cv-role">{title}</p>
+        <p class="cv-contact">
+          <bdi dir="ltr">{links.email}</bdi>
+          <bdi dir="ltr">{links.whatsappShown}</bdi>
+          <bdi dir="ltr">{links.linkedin.replace(/^https?:\/\/(www\.)?/, '')}</bdi>
+          <bdi dir="ltr">{links.github.replace(/^https?:\/\//, '')}</bdi>
+          <span>{c.places.benghazi}</span>
+        </p>
+        <p class="cv-summary">{role.summary[lang]}</p>
+      </header>
+
+      <section class="cv-sec">
+        <h2 class="label">{t.experience}</h2>
+        {exp.map((e) => (
+          <article class="cv-item">
+            <div class="cv-item-head">
+              <h3><span>{e.r}</span>{sep}<span class="cv-org">{e.o}</span></h3>
+              <span class="cv-when">{e.w}</span>
+            </div>
+            <ul>{e.points.slice(0, 3).map((p) => <li>{p}</li>)}</ul>
+          </article>
+        ))}
+        {also.length > 0 && (
+          <p class="cv-also"><span class="label">{t.also}</span> {also.map((e) => `${e.r}${sep}${e.o} (${e.w})`).join(lang === 'ar' ? '؛ ' : '; ')}</p>
+        )}
+      </section>
+
+      <section class="cv-sec">
+        <h2 class="label">{t.projects}</h2>
+        {proj.map((p) => (
+          <article class="cv-item">
+            <div class="cv-item-head">
+              <h3>{p.title}</h3>
+              <span class="cv-when">{p.meta}</span>
+            </div>
+            <p class="cv-desc">{p.desc}</p>
+          </article>
+        ))}
+      </section>
+
+      <div class="cv-cols">
+        <section class="cv-sec">
+          <h2 class="label">{t.skills}</h2>
+          <ul class="cv-tags">{role.skills[lang].map((s) => <li>{s}</li>)}</ul>
+        </section>
+        <section class="cv-sec">
+          <h2 class="label">{t.education}</h2>
+          <ul class="cv-list">{bgAt(0).map((s) => <li>{s}</li>)}</ul>
+          <h2 class="label">{t.recognition}</h2>
+          <ul class="cv-list">{recognition.map((s) => <li>{s}</li>)}</ul>
+          <h2 class="label">{t.languages}</h2>
+          <ul class="cv-list">{bgAt(3).map((s) => <li>{s}</li>)}</ul>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* The ground follows the site theme; the sheet is always paper, because it is the thing you print. */
+  .cv-body { min-height: 100vh; background: var(--ground); color: var(--ink); padding: var(--space-6) var(--space-4) var(--space-16); }
+  .cv-bar {
+    max-width: 210mm; margin: 0 auto var(--space-6);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6);
+  }
+  .cv-bar a, .cv-print { color: var(--ink); text-decoration: none; }
+  .cv-roles { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .cv-roles a { color: var(--muted); }
+  .cv-roles a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .cv-actions { display: flex; align-items: center; gap: var(--space-4); }
+  .cv-print {
+    min-height: var(--space-8); padding: 0 var(--space-4); border-radius: 999px; cursor: pointer;
+    background: var(--ink); color: var(--ground); border: 0;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .cv-print:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .cv-roles a:hover, .cv-back:hover { color: var(--ink); }
+  }
+
+  .cv-sheet {
+    --paper: #fff; --p-ink: #1a1a1a; --p-ink-2: #3a3a3a; --p-muted: #6b6b68; --p-line: #e4e3df;
+    max-width: 210mm; margin: 0 auto; padding: 10mm 13mm;
+    background: var(--paper); color: var(--p-ink);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 12px 40px rgb(0 0 0 / .08);
+    font: 400 8.6pt/1.4 var(--font-mono);
+  }
+  html[lang="ar"] .cv-sheet { font: 400 8.6pt/1.55 var(--font-arabic); }
+  .cv-sheet .label { color: var(--p-muted); }
+  .cv-name { font: 700 22pt/1 var(--font-display); letter-spacing: -0.04em; margin-top: 2mm; }
+  html[lang="ar"] .cv-name { font: 700 24pt/1.2 var(--font-arabic); letter-spacing: 0; }
+  .cv-role { font-size: 12pt; font-weight: 500; margin-top: 1.5mm; }
+  .cv-contact { display: flex; flex-wrap: wrap; gap: 0 4mm; margin-top: 3mm; color: var(--p-ink-2); font-size: 7.8pt; }
+  .cv-summary { margin-top: 3mm; color: var(--p-ink-2); max-width: 70ch; }
+
+  .cv-sec { margin-top: 3.5mm; padding-top: 2mm; border-top: 1px solid var(--p-line); }
+  .cv-sec > .label { margin-bottom: 2mm; }
+  .cv-sec > .label ~ .label { margin-top: 3mm; }
+  .cv-item { break-inside: avoid; }
+  .cv-item + .cv-item { margin-top: 2mm; }
+  .cv-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+  .cv-item h3 { font-weight: 500; font-size: 9.2pt; }
+  html[lang="ar"] .cv-item h3 { font-weight: 600; }
+  .cv-org { font-weight: 400; color: var(--p-ink-2); }
+  .cv-when { flex: none; color: var(--p-muted); font-size: 7.8pt; }
+  .cv-item ul { margin-top: 1mm; display: grid; gap: .5mm; }
+  .cv-item li, .cv-list li { padding-inline-start: 3.5mm; position: relative; color: var(--p-ink-2); }
+  .cv-item li::before, .cv-list li::before { content: ""; position: absolute; inset-inline-start: 0; top: .7em; width: 1.5mm; height: 1px; background: var(--p-muted); }
+  .cv-desc { color: var(--p-ink-2); margin-top: .5mm; }
+  .cv-also { margin-top: 3mm; color: var(--p-ink-2); font-size: 7.8pt; }
+  .cv-also .label { margin-inline-end: 2mm; }
+
+  .cv-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; }
+  .cv-tags { display: flex; flex-wrap: wrap; gap: 1.5mm; }
+  .cv-tags li { padding: .5mm 2.5mm; border: 1px solid var(--p-line); border-radius: 999px; font-size: 7.8pt; }
+
+  @media (max-width: 720px) {
+    .cv-body { padding-inline: var(--space-3); }
+    .cv-sheet { padding: var(--space-6) var(--space-5); }
+    .cv-cols { grid-template-columns: 1fr; }
+    .cv-item-head { flex-direction: column; gap: 0; }
+  }
+
+  @page { size: A4; margin: 0; }
+  @media print {
+    .cv-bar { display: none; }
+    .cv-body { padding: 0; background: #fff; }
+    .cv-sheet { box-shadow: none; max-width: none; }
+    .cv-cols { grid-template-columns: 1fr 1fr; }
+    .cv-item-head { flex-direction: row; }
+  }
+</style>

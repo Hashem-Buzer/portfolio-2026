@@ -44,5 +44,5 @@ export function BackgroundIsland({ lang }) {
 }
 
 export function ContactIsland({ lang }) {
-  return <Contact c={C(lang)} />
+  return <Contact c={C(lang)} lang={lang === 'ar' ? 'ar' : 'en'} />
 }

@@ -54,7 +54,7 @@ export const content = {
     expTitle: 'Experience',
     exp: [
       {
-        w: '2026 to now', r: 'Benghazi Office Manager', o: 'Libyan Technology Foundation', place: 'benghazi',
+        id: 'ltf', w: '2026 to now', r: 'Benghazi Office Manager', o: 'Libyan Technology Foundation', place: 'benghazi',
         stack: [],
         points: [
           "Leads LTF's first official regional office, covering operations, admin and programmes in eastern Libya.",
@@ -64,7 +64,7 @@ export const content = {
         ],
       },
       {
-        w: '2022 to now', r: 'IT Product Manager', o: 'Freelance',
+        id: 'freelance', w: '2022 to now', r: 'IT Product Manager', o: 'Freelance',
         stack: ['Jira', 'Scrum', 'Requirements', 'Budgeting'],
         points: [
           "Client's point of contact for web products, from needs and workflows to written specifications.",
@@ -73,7 +73,7 @@ export const content = {
         ],
       },
       {
-        w: '2026', r: 'System Administrator & IT Support', o: 'Senwan Holding Company',
+        id: 'senwan', w: '2026', r: 'System Administrator & IT Support', o: 'Senwan Holding Company',
         stack: ['Bitrix24', 'CRM', 'Automation'],
         points: [
           'Designed Bitrix24 CRM workflows and sales pipelines for the sales and operations teams.',
@@ -82,7 +82,7 @@ export const content = {
         ],
       },
       {
-        w: '2025', r: 'Software Developer', o: 'NeoCad, Italy (remote)', place: 'italy',
+        id: 'neocad', w: '2025', r: 'Software Developer', o: 'NeoCad, Italy (remote)', place: 'italy',
         stack: ['NestJS', 'Angular', 'AI APIs'],
         points: [
           'Built full-stack features with a NestJS backend and CRUD operations.',
@@ -91,7 +91,7 @@ export const content = {
         ],
       },
       {
-        w: '2022 to 2025', r: 'Founder & Community Lead', o: 'Google Developer Groups Benghazi', place: 'benghazi',
+        id: 'gdg', w: '2022 to 2025', r: 'Founder & Community Lead', o: 'Google Developer Groups Benghazi', place: 'benghazi',
         stack: [],
         points: [
           'Founded GDG Benghazi with official approval from Google.',
@@ -101,7 +101,7 @@ export const content = {
         ],
       },
       {
-        w: '2022', r: 'Frontend Developer', o: 'Avant, Malta (remote)', place: 'malta',
+        id: 'avant', w: '2022', r: 'Frontend Developer', o: 'Avant, Malta (remote)', place: 'malta',
         stack: ['React', 'JavaScript'],
         points: [
           'Built and maintained the Ventura admin dashboard with full CRUD support.',
@@ -109,7 +109,7 @@ export const content = {
         ],
       },
       {
-        w: '2021 to 2022', r: 'Software Engineer', o: 'Naseem Digital Solutions, Egypt (remote)', place: 'egypt',
+        id: 'naseem', w: '2021 to 2022', r: 'Software Engineer', o: 'Naseem Digital Solutions, Egypt (remote)', place: 'egypt',
         stack: [],
         points: [
           'Gathered and documented project requirements.',
@@ -118,7 +118,7 @@ export const content = {
         ],
       },
       {
-        w: '2021 to 2022', r: 'Frontend Developer', o: 'MENA Technology Solutions',
+        id: 'mena', w: '2021 to 2022', r: 'Frontend Developer', o: 'MENA Technology Solutions',
         stack: ['Angular', 'HTML', 'CSS'],
         points: [
           "Developed responsive UI components for the Babak System and Al-Ahly Club's platforms.",
@@ -126,7 +126,7 @@ export const content = {
         ],
       },
       {
-        w: '2020', r: 'Software Engineering Instructor', o: 'RebootKamp (RBK), Tunisia', place: 'tunisia',
+        id: 'rbk', w: '2020', r: 'Software Engineering Instructor', o: 'RebootKamp (RBK), Tunisia', place: 'tunisia',
         stack: ['JavaScript', 'Full-stack', 'Scrum'],
         points: [
           'Trained junior developers in full-stack web development through real-world projects.',
@@ -145,6 +145,8 @@ export const content = {
 
     contactTitle: 'Contact',
     contactText: 'Email or WhatsApp, whichever is easier for you.',
+    emailLabel: 'Email',
+    cvTitle: 'Hiring? Get a one-page résumé for the role',
     waHello: 'Hi Hashem, I saw your portfolio and would like to talk about ',
     copy: 'Copy',
     copied: 'Copied',
@@ -194,7 +196,7 @@ export const content = {
     expTitle: 'الخبرات',
     exp: [
       {
-        w: '2026 إلى الآن', r: 'مدير مكتب بنغازي', o: 'المؤسسة الليبية للتقنية', place: 'benghazi',
+        id: 'ltf', w: '2026 إلى الآن', r: 'مدير مكتب بنغازي', o: 'المؤسسة الليبية للتقنية', place: 'benghazi',
         stack: [],
         points: [
           'إدارة أول مكتب إقليمي رسمي للمؤسسة، بما يشمل العمليات والإدارة والبرامج في شرق ليبيا.',
@@ -204,7 +206,7 @@ export const content = {
         ],
       },
       {
-        w: '2022 إلى الآن', r: 'مدير منتجات تقنية', o: 'عمل حر',
+        id: 'freelance', w: '2022 إلى الآن', r: 'مدير منتجات تقنية', o: 'عمل حر',
         stack: ['Jira', 'Scrum', 'المتطلبات', 'الميزانية'],
         points: [
           'نقطة التواصل مع العميل في منتجات الويب، من فهم احتياجاته إلى كتابة المواصفات.',
@@ -213,7 +215,7 @@ export const content = {
         ],
       },
       {
-        w: '2026', r: 'مدير أنظمة ودعم تقني', o: 'شركة صنوان القابضة',
+        id: 'senwan', w: '2026', r: 'مدير أنظمة ودعم تقني', o: 'شركة صنوان القابضة',
         stack: ['Bitrix24', 'CRM', 'الأتمتة'],
         points: [
           'تصميم مسارات عمل ومسارات مبيعات على Bitrix24 لفريقي المبيعات والعمليات.',
@@ -222,7 +224,7 @@ export const content = {
         ],
       },
       {
-        w: '2025', r: 'مطوّر برمجيات', o: 'NeoCad، إيطاليا (عن بُعد)', place: 'italy',
+        id: 'neocad', w: '2025', r: 'مطوّر برمجيات', o: 'NeoCad، إيطاليا (عن بُعد)', place: 'italy',
         stack: ['NestJS', 'Angular', 'AI APIs'],
         points: [
           'بناء ميزات متكاملة على خادم NestJS مع عمليات CRUD.',
@@ -231,7 +233,7 @@ export const content = {
         ],
       },
       {
-        w: '2022 إلى 2025', r: 'مؤسس وقائد المجتمع', o: 'Google Developer Groups بنغازي', place: 'benghazi',
+        id: 'gdg', w: '2022 إلى 2025', r: 'مؤسس وقائد المجتمع', o: 'Google Developer Groups بنغازي', place: 'benghazi',
         stack: [],
         points: [
           'تأسيس GDG بنغازي بموافقة رسمية من Google.',
@@ -241,7 +243,7 @@ export const content = {
         ],
       },
       {
-        w: '2022', r: 'مطوّر واجهات', o: 'Avant، مالطا (عن بُعد)', place: 'malta',
+        id: 'avant', w: '2022', r: 'مطوّر واجهات', o: 'Avant، مالطا (عن بُعد)', place: 'malta',
         stack: ['React', 'JavaScript'],
         points: [
           'بناء لوحة تحكم Ventura وصيانتها مع دعم كامل لعمليات CRUD.',
@@ -249,7 +251,7 @@ export const content = {
         ],
       },
       {
-        w: '2021 إلى 2022', r: 'مهندس برمجيات', o: 'Naseem Digital Solutions، مصر (عن بُعد)', place: 'egypt',
+        id: 'naseem', w: '2021 إلى 2022', r: 'مهندس برمجيات', o: 'Naseem Digital Solutions، مصر (عن بُعد)', place: 'egypt',
         stack: [],
         points: [
           'جمع متطلبات المشاريع وتوثيقها.',
@@ -258,7 +260,7 @@ export const content = {
         ],
       },
       {
-        w: '2021 إلى 2022', r: 'مطوّر واجهات', o: 'MENA Technology Solutions',
+        id: 'mena', w: '2021 إلى 2022', r: 'مطوّر واجهات', o: 'MENA Technology Solutions',
         stack: ['Angular', 'HTML', 'CSS'],
         points: [
           'تطوير مكوّنات واجهة متجاوبة لمنصتي Babak System والنادي الأهلي.',
@@ -266,7 +268,7 @@ export const content = {
         ],
       },
       {
-        w: '2020', r: 'مدرّب هندسة برمجيات', o: 'RebootKamp (RBK)، تونس', place: 'tunisia',
+        id: 'rbk', w: '2020', r: 'مدرّب هندسة برمجيات', o: 'RebootKamp (RBK)، تونس', place: 'tunisia',
         stack: ['JavaScript', 'تطوير شامل', 'Scrum'],
         points: [
           'تدريب مطورين مبتدئين على تطوير الويب الشامل من خلال مشاريع واقعية.',
@@ -285,6 +287,8 @@ export const content = {
 
     contactTitle: 'تواصل',
     contactText: 'راسلني على البريد أو واتساب، الأسهل لك.',
+    emailLabel: 'البريد',
+    cvTitle: 'توظّف؟ خذ سيرة ذاتية من صفحة واحدة حسب الوظيفة',
     waHello: 'مرحبًا هاشم، اطلعت على موقعك وأود الحديث عن ',
     copy: 'نسخ',
     copied: 'تم النسخ',
