@@ -92,8 +92,9 @@ export function Contact({ c }) {
   return (
     <section className="sec" id="contact" aria-labelledby="contact-title">
       <SectionHead title={c.contactTitle} id="contact-title" />
-      <div className="sec-body contact">
-        <div className="contact-main glass glass--live">
+      {/* one glass panel for the whole section, like Now and Work: details beside the globe */}
+      <div className="sec-body contact glass glass--live">
+        <div className="contact-main">
           <p className="contact-lead">{c.contactText}</p>
           <div className="contact-email-row">
             <a className="contact-email" href={`mailto:${links.email}`}><bdi dir="ltr">{links.email}</bdi></a>

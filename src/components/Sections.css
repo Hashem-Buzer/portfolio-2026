@@ -5,7 +5,9 @@
 .now-item {
   padding: var(--space-4) 0;
   font: 400 var(--text-lg)/1.5 var(--font-mono); letter-spacing: -0.01em; color: var(--ink);
-  max-width: 64ch; overflow-wrap: anywhere;
+  overflow-wrap: anywhere;
+  /* the divider runs the full panel width; only the text stops at a readable measure */
+  padding-inline-end: max(0px, calc(100% - 64ch));
 }
 .now-item + .now-item { border-top: 1px solid var(--glass-line); }
 html[lang="ar"] .now-item { font: 400 var(--text-lg)/1.8 var(--font-arabic); letter-spacing: 0; overflow-wrap: break-word; }
@@ -23,9 +25,10 @@ html[lang="ar"] .bg-items li { font: 400 var(--text-base)/1.8 var(--font-arabic)
 /* ---------- Contact: email + links beside the globe ---------- */
 .contact {
   display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: var(--space-12); align-items: start; /* panel top meets the section heading */
+  gap: var(--space-12); align-items: center; padding: var(--space-8);
+  border-radius: var(--r-panel);
 }
-.contact-main { display: grid; gap: var(--space-8); min-width: 0; container-type: inline-size; padding: var(--space-8); }
+.contact-main { display: grid; gap: var(--space-8); min-width: 0; container-type: inline-size; }
 .contact-lead { font: 400 var(--text-lg)/1.45 var(--font-mono); letter-spacing: -0.01em; color: var(--ink-2); max-width: 40ch; }
 html[lang="ar"] .contact-lead { font: 400 var(--text-lg)/1.8 var(--font-arabic); letter-spacing: 0; }
 
@@ -76,7 +79,7 @@ html[lang="ar"] .contact-note { font-family: var(--font-arabic); }
 }
 
 /* Globe */
-.contact-globe { min-width: 0; justify-self: center; width: min(100%, 420px); }
+.contact-globe { min-width: 0; justify-self: center; width: min(100%, 340px); } /* wide enough for the caption on one line */
 .globe { position: relative; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; user-select: none; }
 .globe.is-dragging { cursor: grabbing; }
 .globe canvas { display: block; width: 100% !important; height: 100% !important; }
@@ -89,12 +92,13 @@ html[lang="ar"] .contact-note { font-family: var(--font-arabic); }
 /* ---------- Phones ---------- */
 @media (max-width: 900px) {
   .contact { grid-template-columns: 1fr; gap: var(--space-8); }
-  .contact-globe { width: min(100%, 340px); }
+  .contact-globe { width: min(100%, 300px); }
 }
 @media (max-width: 720px) {
   .bg-grid { grid-template-columns: 1fr; }
   .bg-cell { padding: var(--space-5); }
-  .contact-main { padding: var(--space-5); gap: var(--space-6); }
+  .contact { padding: var(--space-5); }
+  .contact-main { gap: var(--space-6); }
   .now-list { padding-inline: var(--space-4); }
   .now-item, .contact-lead { font-size: var(--text-base); }
   html[lang="ar"] .now-item, html[lang="ar"] .contact-lead { font-size: var(--text-base); }

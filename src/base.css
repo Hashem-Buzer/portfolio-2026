@@ -23,10 +23,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--space-8); }
 @media (max-width: 720px) { .page { padding: 0 var(--space-4); } }
 
-/* Section: a hairline on top, title column + content column. */
+/* Section: a hairline on top, the title, then the content under it on one start edge
+   (left in English, right in Arabic). One rail for every section keeps the hierarchy plain. */
 .sec {
   position: relative;
-  display: grid; grid-template-columns: minmax(180px, 1fr) 3fr; gap: var(--space-6);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8);
   padding: var(--space-8) 0 var(--space-24);
 }
 /* The top hairline draws across as the section scrolls in. Content is never hidden, so a
@@ -55,7 +56,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sec-title { font: 700 var(--text-4xl)/1 var(--font-display); letter-spacing: -0.04em; color: var(--ink); }
 html[lang="ar"] .sec-title { font: 700 var(--text-4xl)/1.2 var(--font-arabic); letter-spacing: 0; }
 @media (max-width: 900px) {
-  .sec { grid-template-columns: 1fr; padding-bottom: var(--space-16); }
+  .sec { gap: var(--space-6); padding-bottom: var(--space-16); }
   .sec-title { font-size: var(--text-3xl); }
 }
 
