@@ -1,40 +1,40 @@
 /* Now / Background / Contact sections */
 
 /* ---------- Now: plain lines ---------- */
-.now-list { border-top: 1px solid var(--rule); }
+.now-list { padding-inline: var(--space-6); }
 .now-item {
-  padding: var(--space-4) 0; border-bottom: 1px solid var(--rule);
-  font: 400 18px/1.5 var(--font-mono); letter-spacing: -0.01em; color: var(--ink);
+  padding: var(--space-4) 0;
+  font: 400 var(--text-lg)/1.5 var(--font-mono); letter-spacing: -0.01em; color: var(--ink);
   max-width: 64ch; overflow-wrap: anywhere;
 }
-html[lang="ar"] .now-item { font: 400 18px/1.8 var(--font-arabic); letter-spacing: 0; overflow-wrap: break-word; }
+.now-item + .now-item { border-top: 1px solid var(--glass-line); }
+html[lang="ar"] .now-item { font: 400 var(--text-lg)/1.8 var(--font-arabic); letter-spacing: 0; overflow-wrap: break-word; }
 
 /* ---------- Background: hairline grid of cells ---------- */
 .bg-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
-  background: var(--rule); border: 1px solid var(--rule);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4);
 }
-.bg-cell { background: var(--ground); padding: var(--space-6); min-width: 0; transition: background-color var(--dur-base) var(--ease-out); }
+.bg-cell { padding: var(--space-6); min-width: 0; border-radius: var(--r-panel); }
 .bg-head { margin-bottom: var(--space-4); }
 .bg-items { display: grid; gap: var(--space-2); }
-.bg-items li { font: 400 16px/1.6 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
-html[lang="ar"] .bg-items li { font: 400 17px/1.8 var(--font-arabic); }
+.bg-items li { font: 400 var(--text-base)/1.6 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+html[lang="ar"] .bg-items li { font: 400 var(--text-base)/1.8 var(--font-arabic); }
 
 /* ---------- Contact: email + links beside the globe ---------- */
 .contact {
   display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: var(--space-12); align-items: center;
+  gap: var(--space-12); align-items: start; /* panel top meets the section heading */
 }
-.contact-main { display: grid; gap: var(--space-8); min-width: 0; container-type: inline-size; }
-.contact-lead { font: 400 20px/1.45 var(--font-mono); letter-spacing: -0.01em; color: var(--ink-2); max-width: 40ch; }
-html[lang="ar"] .contact-lead { font: 400 19px/1.8 var(--font-arabic); letter-spacing: 0; }
+.contact-main { display: grid; gap: var(--space-8); min-width: 0; container-type: inline-size; padding: var(--space-8); }
+.contact-lead { font: 400 var(--text-lg)/1.45 var(--font-mono); letter-spacing: -0.01em; color: var(--ink-2); max-width: 40ch; }
+html[lang="ar"] .contact-lead { font: 400 var(--text-lg)/1.8 var(--font-arabic); letter-spacing: 0; }
 
 /* spans the full column so Copy lines up with the link arrows below */
 .contact-email-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .contact-copy { flex: none; }
 .contact-email {
   /* one line beside the Copy button: size follows the column width */
-  font: 700 min(28px, 5.6cqi)/1.1 var(--font-display); letter-spacing: -0.04em;
+  font: 700 min(var(--text-2xl), 5.6cqi)/1.1 var(--font-display); letter-spacing: -0.04em;
   color: var(--ink); text-decoration: none; white-space: nowrap;
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   transition: color var(--dur-fast) var(--ease-out), background-size var(--dur-base) var(--ease-out);
@@ -44,12 +44,12 @@ html[lang="ar"] .contact-lead { font: 400 19px/1.8 var(--font-arabic); letter-sp
 }
 
 .contact-copy {
-  display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-3);
-  border: 1px solid var(--rule-strong); color: var(--ink);
+  display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-3);
+  color: var(--ink);
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .contact-copy:active { transform: scale(.97); }
-.contact-copy[data-state="copied"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.contact-copy[data-state="copied"] { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) and (pointer: fine) {
   .contact-copy:hover { background: var(--ink); color: var(--ground); }
   .contact-copy[data-state="copied"]:hover { background: var(--accent); color: var(--on-accent); }
@@ -58,17 +58,16 @@ html[lang="ar"] .contact-lead { font: 400 19px/1.8 var(--font-arabic); letter-sp
 @media (prefers-reduced-motion: no-preference) {
   .contact-copy-text { display: inline-block; animation: swap-in 180ms var(--ease-out); }
 }
-.contact-note { font: 400 13px/1.5 var(--font-mono); color: var(--ink); margin-block-start: calc(-1 * var(--space-6)); }
+.contact-note { font: 400 var(--text-sm)/1.5 var(--font-mono); color: var(--ink); margin-block-start: calc(-1 * var(--space-6)); }
 html[lang="ar"] .contact-note { font-family: var(--font-arabic); }
 
-.contact-links { border-top: 1px solid var(--rule); }
-.contact-links li { border-bottom: 1px solid var(--rule); }
+.contact-links li + li { border-top: 1px solid var(--glass-line); }
 .contact-links a {
   display: grid; grid-template-columns: 12ch minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4);
   padding: var(--space-3) 0; text-decoration: none; color: var(--ink);
-  font: 500 16px/1.4 var(--font-mono); letter-spacing: -0.02em;
+  font: 500 var(--text-base)/1.4 var(--font-mono); letter-spacing: -0.02em;
 }
-.contact-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--muted); }
+.contact-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--muted); }
 .contact-out { color: var(--muted); transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .contact-links a:hover .contact-out { color: var(--accent-ink); transform: translate(3px, -3px); }
@@ -94,8 +93,10 @@ html[lang="ar"] .contact-note { font-family: var(--font-arabic); }
 }
 @media (max-width: 720px) {
   .bg-grid { grid-template-columns: 1fr; }
-  .bg-cell { padding: var(--space-4); }
-  .now-item, .contact-lead { font-size: 17px; }
-  html[lang="ar"] .now-item, html[lang="ar"] .contact-lead { font-size: 17px; }
+  .bg-cell { padding: var(--space-5); }
+  .contact-main { padding: var(--space-5); gap: var(--space-6); }
+  .now-list { padding-inline: var(--space-4); }
+  .now-item, .contact-lead { font-size: var(--text-base); }
+  html[lang="ar"] .now-item, html[lang="ar"] .contact-lead { font-size: var(--text-base); }
   .contact-links a { grid-template-columns: auto minmax(0, 1fr) auto; }
 }

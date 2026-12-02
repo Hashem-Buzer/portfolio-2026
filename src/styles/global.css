@@ -2,28 +2,120 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Tailwind's reset sits in a cascade layer, so the unlayered tokens.css and base.css still win. */
+/*
+  The whole look in one file. Change a value here and every page follows.
+  1. Brand tokens (colour, space, radius, motion, fonts), light and dark.
+  2. Type scale: Minor Third (1.2), base 16px, from type-scale.com.
+  3. shadcn names mapped onto the brand tokens.
+  Tailwind's reset sits in a cascade layer, so these unlayered tokens and base.css still win.
+*/
 
 /* The site switches themes with html[data-theme], not a .dark class. */
 @custom-variant dark (&:is([data-theme="dark"] *));
 
-/*
-  shadcn components read --color-* names. Point each one straight at the portfolio's own
-  tokens (src/tokens.css), so light/dark switching and the orange accent come for free.
-  Do not redefine --accent or --muted here: tokens.css already owns those names.
-*/
-:root {
-  --ui-font: var(--font-mono);
+/* ---------- 1. Brand tokens ---------- */
+:root, [data-theme="light"] {
+  --ground: #f2f1ee; --surface: #e8e7e3; --ink: #1a1a1a; --ink-2: #404040; --muted: #666663;
+  --rule: #1a1a1a24; --rule-strong: #1a1a1a; --accent: #ff6a1f; --accent-ink: #b23c0a;
+  --on-accent: #1a1a1a; --map-dot: #a3a29e; --focus: var(--accent-ink);
   --danger: #c8321e;
+}
+[data-theme="dark"] {
+  --ground: #1c1c1c; --surface: #242424; --ink: #ededeb; --ink-2: #b5b5b2; --muted: #8f8f8c;
+  --rule: #ededeb1f; --rule-strong: #ededeb; --accent: #ff6a1f; --accent-ink: #ff7a35;
+  --on-accent: #1a1a1a; --map-dot: #5e5e5a; --focus: var(--accent-ink);
+  --danger: #ff5a45;
+}
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-0: 0; --radius-1: 2px; --radius-full: 50%;
+  --page-max: 1280px; --control: 40px; --target-min: 24px; --hatch: 6px;
+  --dur-fast: 140ms; --dur-base: 220ms; --dur-slow: 600ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --font-display: "Geist Mono", "IBM Plex Mono", monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-arabic: "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  --ui-font: var(--font-mono);
   --radius: var(--radius-1);
+  /* shadow tints, and the solid used inside CSS masks (only its alpha matters) */
+  --shade-soft: rgb(0 0 0 / 0.06); --shade: rgb(0 0 0 / 0.2); --shade-strong: rgb(0 0 0 / 0.3);
+  --mask: #000;
 }
 html[lang="ar"] {
   --ui-font: var(--font-arabic);
 }
+
+/* Liquid glass: fills, rims and the light pools behind it, per theme. */
+:root, [data-theme="light"] {
+  --glass-fill: rgb(255 255 255 / 0.42);
+  --glass-fill-strong: rgb(255 255 255 / 0.7);
+  --glass-hover: rgb(255 255 255 / 0.45);
+  --glass-rim: rgb(255 255 255 / 0.9);
+  --glass-rim-low: rgb(255 255 255 / 0.25);
+  --glass-line: rgb(26 26 26 / 0.07);
+  --glass-shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 14px -8px rgb(60 40 20 / 0.18); /* close and small: a wide soft shadow on a hairline is the stock AI card */
+  --glass-light: rgb(255 255 255 / 0.55);
+  /* light pools behind the glass: Mediterranean sea and a Benghazi sunset */
+  --pool-sea: rgb(47 127 184 / 0.34);
+  --pool-sun: rgb(255 106 31 / 0.32);
+  --pool-sand: rgb(244 194 122 / 0.4);
+  --glass-drop: var(--ground);
+}
 [data-theme="dark"] {
-  --danger: #ff5a45;
+  --glass-fill: rgb(38 38 38 / 0.42);
+  --glass-fill-strong: rgb(32 32 32 / 0.78);
+  --glass-hover: rgb(255 255 255 / 0.05);
+  --glass-rim: rgb(255 255 255 / 0.22);
+  --glass-rim-low: rgb(255 255 255 / 0.04);
+  --glass-line: rgb(255 255 255 / 0.07);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 16px -10px rgb(0 0 0 / 0.5);
+  --glass-light: rgb(255 255 255 / 0.1);
+  --pool-sea: rgb(47 127 184 / 0.26);
+  --pool-sun: rgb(255 106 31 / 0.2);
+  --pool-sand: rgb(200 140 70 / 0.12);
+  --glass-drop: rgb(255 255 255 / 0.12);
+}
+:root {
+  --glass-blur: 22px;
+  --glass-sat: 170%;
+  --r-panel: var(--radius-3xl);
+  --r-chip: var(--radius-4xl);
 }
 
+
+/* ---------- 2. Type scale: Minor Third (1.2), base 16px ----------
+   Each step is the one before times 1.2. Use text-* in markup, var(--text-*) in CSS. */
+@theme {
+  --text-xs: 0.694rem;   /* 11.1px */
+  --text-sm: 0.833rem;   /* 13.3px  labels, meta */
+  --text-base: 1rem;     /* 16px    body */
+  --text-lg: 1.2rem;     /* 19.2px  lead, row titles */
+  --text-xl: 1.44rem;    /* 23px */
+  --text-2xl: 1.728rem;  /* 27.6px  title */
+  --text-3xl: 2.074rem;  /* 33.2px */
+  --text-4xl: 2.488rem;  /* 39.8px  section heads */
+  --text-5xl: 2.986rem;  /* 47.8px  hero name on phones */
+  --text-6xl: 3.583rem;  /* 57.3px */
+  --text-7xl: 4.3rem;    /* 68.8px  Arabic display */
+  --text-8xl: 5.16rem;   /* 82.6px */
+  --text-9xl: 6.192rem;  /* 99.1px */
+  --text-10xl: 7.43rem;  /* 118.9px hero name, widest */
+}
+
+/* Type roles, built from the scale. */
+.display { font-family: var(--font-display); font-size: var(--text-8xl); line-height: .92; font-weight: 700; letter-spacing: -0.045em; }
+.display-sm { font-family: var(--font-display); font-size: var(--text-4xl); line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
+.title { font-family: var(--font-mono); font-size: var(--text-2xl); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+.lead { font-family: var(--font-mono); font-size: var(--text-lg); line-height: 1.45; font-weight: 400; letter-spacing: -0.01em; }
+.body { font-family: var(--font-mono); font-size: var(--text-base); line-height: 1.6; font-weight: 400; }
+.label { font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.3; font-weight: 500; letter-spacing: -0.04em; }
+.ar-display { font-family: var(--font-arabic); font-size: var(--text-7xl); line-height: 1.15; font-weight: 700; }
+.ar-body { font-family: var(--font-arabic); font-size: var(--text-base); line-height: 1.8; font-weight: 400; }
+.ar-label { font-family: var(--font-arabic); font-size: var(--text-sm); line-height: 1.5; font-weight: 600; }
+
+/* ---------- 3. shadcn names -> brand tokens ---------- */
 @theme inline {
   --font-sans: var(--ui-font);
   --font-heading: var(--font-display);
@@ -62,14 +154,14 @@ html[lang="ar"] {
   --color-sidebar-border: var(--rule);
   --color-sidebar-ring: var(--focus);
 
-  /* Square, technical look: every rounded-* step is the 2px token. rounded-full stays a circle. */
-  --radius-sm: var(--radius-1);
-  --radius-md: var(--radius-1);
-  --radius-lg: var(--radius-1);
-  --radius-xl: var(--radius-1);
-  --radius-2xl: var(--radius-1);
-  --radius-3xl: var(--radius-1);
-  --radius-4xl: var(--radius-1);
+  /* Liquid glass: soft, nested radii. rounded-4xl is a pill (toggles, buttons). */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 28px;
+  --radius-4xl: 999px;
 
 }
 

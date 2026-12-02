@@ -45,7 +45,7 @@ export default function Hero({ c, active, onActive }) {
         <p className="hero-lead">{c.intro}</p>
       </div>
 
-      <figure className="hero-map">
+      <figure className="hero-map glass">
         <MapBoundary>
           {mounted ? (
             <Suspense fallback={<div className="map" />}>

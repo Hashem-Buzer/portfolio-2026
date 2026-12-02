@@ -43,7 +43,7 @@ export function Now({ c }) {
     <section className="sec" id="now" aria-labelledby="now-title">
       <SectionHead title={c.nowTitle} id="now-title" />
       <div className="sec-body">
-        <ul className="now-list">
+        <ul className="now-list glass">
           {c.now.map((item, i) => <li className="now-item" key={i}>{item}</li>)}
         </ul>
       </div>
@@ -58,7 +58,7 @@ export function Background({ c }) {
       <div className="sec-body">
         <div className="bg-grid">
           {c.bg.map((group) => (
-            <div className="bg-cell" key={group.h}>
+            <div className="bg-cell glass glass--live" key={group.h}>
               <h3 className="label bg-head">{group.h}</h3>
               <ul className="bg-items">
                 {group.items.map((item) => <li key={item}>{item}</li>)}
@@ -93,11 +93,11 @@ export function Contact({ c }) {
     <section className="sec" id="contact" aria-labelledby="contact-title">
       <SectionHead title={c.contactTitle} id="contact-title" />
       <div className="sec-body contact">
-        <div className="contact-main">
+        <div className="contact-main glass glass--live">
           <p className="contact-lead">{c.contactText}</p>
           <div className="contact-email-row">
             <a className="contact-email" href={`mailto:${links.email}`}><bdi dir="ltr">{links.email}</bdi></a>
-            <button type="button" className="contact-copy label" onClick={onCopy} data-state={copy}>
+            <button type="button" className="contact-copy label glass-chip" onClick={onCopy} data-state={copy}>
               {/* keyed so each state swaps in with its own short entrance */}
               <span key={copy} className="contact-copy-text">
                 {copy === 'copied' ? c.ui.copiedAt : c.ui.copyCode}

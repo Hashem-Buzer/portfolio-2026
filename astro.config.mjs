@@ -12,5 +12,16 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
+    // Pre-bundle Base UI (shadcn) up front. Otherwise Vite finds these imports late, re-bundles
+    // mid-session, and islands fail to load with "504 Outdated Optimize Dep" (dev only).
+    optimizeDeps: {
+      include: [
+        '@base-ui/react/direction-provider',
+        '@base-ui/react/switch',
+        '@base-ui/react/toggle',
+        '@base-ui/react/toggle-group',
+        '@base-ui/react/button',
+      ],
+    },
   },
 })

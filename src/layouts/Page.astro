@@ -2,8 +2,8 @@
 // One page, two languages. src/pages/index.astro renders English, src/pages/ar/index.astro Arabic.
 // Static parts render to plain HTML; interactive parts are React islands (src/islands.jsx).
 import '../styles/global.css'
-import '../tokens.css'
 import '../base.css'
+import '../glass.css'
 import { content } from '../content'
 import { Footer } from '../components/Chrome'
 import {
@@ -57,5 +57,24 @@ const description = lang === 'en'
       <ContactIsland client:visible lang={lang} />
     </main>
     <Footer c={c} />
+    <script is:inline>
+      // Liquid glass sheen: tell the glass under a fine pointer where the light is.
+      // One listener for the page, at most one style write per frame.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        var raf = 0, last = null
+        document.addEventListener('pointermove', function (e) {
+          last = e
+          if (raf) return
+          raf = requestAnimationFrame(function () {
+            raf = 0
+            var el = last.target.closest && last.target.closest('.glass--live')
+            if (!el) return
+            var r = el.getBoundingClientRect()
+            el.style.setProperty('--mx', (last.clientX - r.left) + 'px')
+            el.style.setProperty('--my', (last.clientY - r.top) + 'px')
+          })
+        }, { passive: true })
+      }
+    </script>
   </body>
 </html>

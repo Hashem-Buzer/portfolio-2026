@@ -28,7 +28,7 @@ export function HeroIsland({ lang }) {
 }
 
 export function WorkIsland({ lang }) {
-  return <Work c={C(lang)} active={useActive()} onActive={setActive} />
+  return <Work c={C(lang)} lang={lang} active={useActive()} onActive={setActive} />
 }
 
 export function ExperienceIsland({ lang }) {
