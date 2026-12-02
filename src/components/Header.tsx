@@ -2,6 +2,7 @@ import { Switch } from '@base-ui/react/switch'
 import { buttonVariants } from '@/components/ui/button'
 import { Moon, Sun } from 'lucide-react'
 import type { content } from '../content'
+import { HB_B, HB_H, HB_VIEWBOX } from './hb-mark'
 import './Chrome.css'
 
 type Lang = 'en' | 'ar'
@@ -29,7 +30,13 @@ export default function Header({ c, lang, langHref, theme, onTheme }: Props) {
       <div className="page">
         <div className="header glass glass--live">
           <div className="header-id">
-            <a className="header-mark" href="#top" aria-label={c.name}>HB</a>
+            <a className="header-mark" href="#top" aria-label={c.name}>
+              {/* same monogram the starting screen draws */}
+              <svg viewBox={HB_VIEWBOX} aria-hidden="true">
+                <path d={HB_H} />
+                <path d={HB_B} fillRule="evenodd" />
+              </svg>
+            </a>
           </div>
           <nav className="header-nav label" aria-label={c.ui.nav}>
             <a className="header-link" href="#work">{c.ui.navWork}</a>

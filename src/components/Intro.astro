@@ -1,0 +1,47 @@
+---
+// Starting screen: the HB mark is traced as an outline, fills in, then the frosted glass over the
+// page clears. Pure SVG and CSS so it plays on first paint, before any JavaScript loads.
+// Plays once per tab session; the head script in Page.astro skips it on later visits and for
+// reduced motion. It never takes clicks, and it removes itself when done, so it can't block the page.
+import { HB_B, HB_H, HB_VIEWBOX } from './hb-mark'
+---
+<div class="intro" aria-hidden="true">
+  <svg class="intro-mark" viewBox={HB_VIEWBOX}>
+    <path class="intro-path" d={HB_H} pathLength="1" />
+    <path class="intro-path intro-path--b" d={HB_B} pathLength="1" fill-rule="evenodd" />
+  </svg>
+</div>
+
+<style is:global>
+  .intro {
+    position: fixed; inset: 0; z-index: 100; pointer-events: none;
+    display: grid; place-items: center;
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(28px) saturate(var(--glass-sat));
+    backdrop-filter: blur(28px) saturate(var(--glass-sat));
+    animation: intro-clear 700ms var(--ease-out) 1900ms both;
+  }
+  html.intro-seen .intro { display: none; }
+
+  .intro-mark { width: min(32vw, 168px); height: auto; overflow: visible; color: var(--ink); animation: intro-lift 700ms var(--ease-out) 1900ms both; }
+  .intro-path {
+    fill: currentColor; fill-opacity: 0;
+    stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+    /* pathLength="1" makes the whole outline exactly one unit long, so dash 1 / offset 1 hides it */
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation:
+      intro-trace 1100ms var(--ease-in-out) 150ms forwards,
+      intro-fill 450ms var(--ease-out) 1250ms forwards;
+  }
+  .intro-path--b { animation-delay: 380ms, 1360ms; }
+
+  @keyframes intro-trace { to { stroke-dashoffset: 0; } }
+  @keyframes intro-fill { to { fill-opacity: 1; stroke-width: 0; } }
+  @keyframes intro-lift { to { transform: scale(.86); opacity: 0; filter: blur(6px); } }
+  /* visibility: hidden at the end takes it out of rendering, so the blur costs nothing afterwards */
+  @keyframes intro-clear {
+    to { opacity: 0; -webkit-backdrop-filter: blur(0) saturate(100%); backdrop-filter: blur(0) saturate(100%); visibility: hidden; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+</style>

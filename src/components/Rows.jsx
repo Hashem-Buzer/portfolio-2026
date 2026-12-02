@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { MotionConfig, motion } from 'motion/react'
 import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { projects } from '@/data/projects'
+import { springDrop } from '../motion'
 import ProjectCard from './ProjectCard'
 import SectionHead from './SectionHead'
 import './Rows.css'
@@ -44,39 +46,15 @@ const KINDS = ['all', 'product', 'engineering', 'community']
 
 // shadcn ToggleGroup (Base UI): one Tab stop, arrow keys move between options,
 // Space/Enter picks one, and each option reports aria-pressed.
-// A glass droplet slides under the pressed option. It is measured from the DOM, so it
-// follows wrapping, both text directions and font loading without per-language maths.
+// A glass droplet sits under the pressed option. Motion's layoutId moves the one droplet from
+// option to option on a spring, so it follows wrapping and both text directions with no maths.
 function WorkFilter({ c, value, onChange }) {
   const f = c.workFilter
   const latin = c.dir !== 'rtl'
-  const wrap = useRef(null)
-  const [drop, setDrop] = useState(null)
-
-  useLayoutEffect(() => {
-    const box = wrap.current
-    if (!box) return
-    const place = () => {
-      const on = box.querySelector('[aria-pressed="true"]')
-      if (!on) return
-      const a = box.getBoundingClientRect()
-      const b = on.getBoundingClientRect()
-      setDrop({ x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height })
-    }
-    place()
-    const ro = new ResizeObserver(place)
-    ro.observe(box)
-    return () => ro.disconnect()
-  }, [value, c.dir])
-
   return (
     <DirectionProvider direction={c.dir}>
-    <div ref={wrap} className="work-filter glass-chip">
-      <span
-        className="work-filter-drop"
-        aria-hidden="true"
-        data-ready={drop ? '' : undefined}
-        style={drop ? { width: drop.w, height: drop.h, transform: `translate(${drop.x}px, ${drop.y}px)` } : undefined}
-      />
+    <MotionConfig reducedMotion="user">
+    <div className="work-filter glass-chip">
       <ToggleGroup
         aria-label={f.label}
         size="sm"
@@ -91,11 +69,15 @@ function WorkFilter({ c, value, onChange }) {
             value={k}
             className={`work-filter-item text-muted-foreground aria-pressed:text-foreground ${latin ? 'text-xs tracking-wider uppercase' : 'text-sm'}`}
           >
-            {f[k]}
+            {k === value && (
+              <motion.span layoutId="work-filter-drop" className="work-filter-drop" aria-hidden="true" transition={springDrop} />
+            )}
+            <span className="work-filter-text">{f[k]}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
     </div>
+    </MotionConfig>
     </DirectionProvider>
   )
 }

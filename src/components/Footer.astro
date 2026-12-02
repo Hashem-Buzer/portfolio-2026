@@ -9,12 +9,12 @@ const { lang } = Astro.props
 const c = content[lang]
 ---
 <footer class="footer">
-  <div class="page footer-in label">
+  <div class="page"><div class="footer-in glass label">
     <span>© <bdi dir="ltr">{new Date().getFullYear()}</bdi> {c.name}</span>
     <span class="footer-note">{c.footer}</span>
     <a class="footer-top" href="#top">
       <span class="footer-glyph" aria-hidden="true"><ArrowUp size="1em" /></span>
       <span>{c.ui.backTop}</span>
     </a>
-  </div>
+  </div></div>
 </footer>

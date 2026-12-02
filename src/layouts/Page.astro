@@ -6,6 +6,7 @@ import '../base.css'
 import '../glass.css'
 import { content } from '../content'
 import Footer from '../components/Footer.astro'
+import Intro from '../components/Intro.astro'
 import {
   HeaderIsland, HeroIsland, WorkIsland, ExperienceIsland,
   NowIsland, BackgroundIsland, ContactIsland,
@@ -41,6 +42,11 @@ const description = lang === 'en'
         d.dataset.theme = t
         if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
       } catch (e) { document.documentElement.dataset.theme = 'light' }
+      // The HB starting screen plays once per tab session (Intro.astro)
+      try {
+        if (sessionStorage.getItem('hb-intro')) document.documentElement.classList.add('intro-seen')
+        else sessionStorage.setItem('hb-intro', '1')
+      } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -51,6 +57,7 @@ const description = lang === 'en'
   <body>
     <!-- The target of every "#top" link (HB mark, Back to top). Not the header: it is sticky, so it is always in view. -->
     <div id="top"></div>
+    <Intro />
     <HeaderIsland client:load lang={lang} langHref={langHref} />
     <main class="page">
       <HeroIsland client:load lang={lang} />

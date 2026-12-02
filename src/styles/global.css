@@ -60,6 +60,9 @@ html[lang="ar"] {
   --glass-line: rgb(26 26 26 / 0.07);
   --glass-shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 14px -8px rgb(60 40 20 / 0.18); /* close and small: a wide soft shadow on a hairline is the stock AI card */
   --glass-light: rgb(255 255 255 / 0.55);
+  /* iOS-style specular: a bright film on the top of the glass, and a faint lip at the bottom */
+  --glass-sheen: rgb(255 255 255 / 0.55);
+  --glass-lip: rgb(255 255 255 / 0.35);
   /* light pools behind the glass: Mediterranean sea and a Benghazi sunset */
   --pool-sea: rgb(47 127 184 / 0.34);
   --pool-sun: rgb(255 106 31 / 0.32);
@@ -75,14 +78,18 @@ html[lang="ar"] {
   --glass-line: rgb(255 255 255 / 0.07);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 16px -10px rgb(0 0 0 / 0.5);
   --glass-light: rgb(255 255 255 / 0.1);
+  --glass-sheen: rgb(255 255 255 / 0.07);
+  --glass-lip: rgb(255 255 255 / 0.05);
   --pool-sea: rgb(47 127 184 / 0.26);
   --pool-sun: rgb(255 106 31 / 0.2);
   --pool-sand: rgb(200 140 70 / 0.12);
   --glass-drop: rgb(255 255 255 / 0.12);
 }
 :root {
-  --glass-blur: 22px;
-  --glass-sat: 170%;
+  --glass-blur: 30px;
+  --glass-sat: 190%;
+  /* the sheen layer every glass surface shares */
+  --glass-film: linear-gradient(180deg, var(--glass-sheen), transparent 46%);
   --r-panel: var(--radius-3xl);
   --r-chip: var(--radius-4xl);
 }

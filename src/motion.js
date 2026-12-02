@@ -21,3 +21,10 @@ export function useLocalTime() {
   }, [])
   return now
 }
+
+// Springs for Motion (motion.dev). visualDuration is how long it looks like it takes; bounce is the
+// overshoot. Glass things settle with a small wobble, like a droplet; panels open without one.
+/** @type {import('motion/react').Transition} */
+export const springDrop = { type: 'spring', visualDuration: 0.38, bounce: 0.22 }
+/** @type {import('motion/react').Transition} */
+export const springPanel = { type: 'spring', visualDuration: 0.42, bounce: 0 }

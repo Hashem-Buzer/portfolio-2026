@@ -1,5 +1,9 @@
 // One expandable row in a glass list: title, meta and place on the button, the details in a panel.
 // Work shows a project with it; Experience reuses it for each role. Styles live in Rows.css.
+// The panel opens on a Motion spring to its real height ('auto'), then hides when closed so its
+// text leaves the tab order and the screen reader.
+import { motion, useReducedMotion } from 'motion/react'
+import { springPanel } from '../motion'
 
 export interface CardData {
   title: string
@@ -27,6 +31,8 @@ export default function ProjectCard({ id, card, open, lit, onToggle, onEnter, on
   const rowId = `${id}-row`
   const panelId = `${id}-panel`
   const { title, meta, where, desc, points = [], stack = [] } = card
+  const still = useReducedMotion()
+  const transition = still ? { duration: 0 } : springPanel
   return (
     <li className={`row${open ? ' is-open' : ''}${lit ? ' is-lit' : ''}`}>
       <button
@@ -46,9 +52,23 @@ export default function ProjectCard({ id, card, open, lit, onToggle, onEnter, on
         <span className="row-place"><i className="row-dot" aria-hidden="true" />{where}</span>
         <span className="row-sign" aria-hidden="true" />
       </button>
-      <div className="row-panel" id={panelId} role="region" aria-labelledby={rowId}>
-        <div className="row-panel-inner">
-          <div className="row-sheet">
+      <motion.div
+        className="row-panel"
+        id={panelId}
+        role="region"
+        aria-labelledby={rowId}
+        initial={false}
+        animate={open
+          ? { height: 'auto', visibility: 'visible' }
+          : { height: 0, transitionEnd: { visibility: 'hidden' } }}
+        transition={transition}
+      >
+          <motion.div
+            className="row-sheet"
+            initial={false}
+            animate={open ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, y: -6, filter: 'blur(4px)' }}
+            transition={still ? { duration: 0 } : { ...springPanel, visualDuration: open ? 0.36 : 0.2 }}
+          >
             {desc && <p className="row-desc">{desc}</p>}
             {points.length > 0 && (
               <ul className="row-points">
@@ -56,9 +76,8 @@ export default function ProjectCard({ id, card, open, lit, onToggle, onEnter, on
               </ul>
             )}
             {stack.length > 0 && <p className="row-stack label">{stack.join(' · ')}</p>}
-          </div>
-        </div>
-      </div>
+          </motion.div>
+      </motion.div>
     </li>
   )
 }

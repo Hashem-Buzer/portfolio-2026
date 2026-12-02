@@ -17,11 +17,12 @@ body::before {
 /* ---------- The material ---------- */
 .glass {
   position: relative; isolation: isolate;
-  background: var(--glass-fill);
+  background: var(--glass-film), var(--glass-fill);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   border-radius: var(--r-panel);
-  box-shadow: inset 0 0 0 1px var(--glass-line), var(--glass-shadow);
+  /* hairline, the lip of light along the bottom edge (thickness), then the drop shadow */
+  box-shadow: inset 0 0 0 1px var(--glass-line), inset 0 -1px 0 var(--glass-lip), var(--glass-shadow);
 }
 /* Rim light: bright where light hits the top edge, fading round the sides like thick glass */
 .glass::before {
@@ -50,11 +51,11 @@ body::before {
 
 /* Small pill of the same material: chips, buttons */
 .glass-chip {
-  background: var(--glass-fill-strong);
-  -webkit-backdrop-filter: blur(12px) saturate(var(--glass-sat));
-  backdrop-filter: blur(12px) saturate(var(--glass-sat));
+  background: var(--glass-film), var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-sat));
+  backdrop-filter: blur(16px) saturate(var(--glass-sat));
   border-radius: var(--r-chip);
-  box-shadow: inset 0 1px 0 var(--glass-rim-low), inset 0 0 0 1px var(--glass-line), 0 1px 2px var(--shade-soft);
+  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-lip), inset 0 0 0 1px var(--glass-line), 0 1px 2px var(--shade-soft);
 }
 
 /* A glass surface arrives as material: blur and scale together, not a plain fade */
