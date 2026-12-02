@@ -2,6 +2,8 @@
 // One-page résumé for one role, built at build time from content.js, projects.ts and roles.ts.
 // No React: it is a document. "Save as PDF" is the browser's print dialog; print.css-style rules
 // below drop the toolbar and fit the sheet to A4.
+// Built to pass applicant tracking systems (ATS): one column in reading order, the name first,
+// standard section names, real text separators between items, plain dates, no ligatures.
 import '../styles/global.css'
 import '../base.css'
 import { ArrowLeft, ArrowRight, Download } from 'lucide-react'
@@ -18,8 +20,8 @@ const at = (l: 'en' | 'ar', slug: string) => `${base}${l === 'ar' ? '/ar' : ''}/
 const otherLang = lang === 'en' ? 'ar' : 'en'
 
 const t = {
-  en: { experience: 'Experience', projects: 'Selected projects', skills: 'Skills', education: 'Education', recognition: 'Recognition', languages: 'Languages', also: 'Also', save: 'Save as PDF', back: 'Back to the site', for: 'Résumé for', other: 'Other roles' },
-  ar: { experience: 'الخبرات', projects: 'مشاريع مختارة', skills: 'المهارات', education: 'التعليم', recognition: 'الإنجازات', languages: 'اللغات', also: 'خبرات أخرى', save: 'حفظ PDF', back: 'العودة إلى الموقع', for: 'سيرة ذاتية لوظيفة', other: 'وظائف أخرى' },
+  en: { experience: 'Experience', projects: 'Projects', skills: 'Skills', education: 'Education', recognition: 'Awards & Certifications', languages: 'Languages', also: 'Additional experience:', save: 'Save as PDF', back: 'Back to the site', other: 'Other roles' },
+  ar: { experience: 'الخبرات', projects: 'المشاريع', skills: 'المهارات', education: 'التعليم', recognition: 'الجوائز والشهادات', languages: 'اللغات', also: 'خبرات إضافية:', save: 'حفظ PDF', back: 'العودة إلى الموقع', other: 'وظائف أخرى' },
 }[lang]
 
 // at most four jobs in full and three points each, so the page fits one A4 sheet
@@ -31,6 +33,14 @@ const bgAt = (i: number) => c.bg[i].items
 const recognition = role.recognition.map((i) => bgAt(1)[i])
 const title = role.title[lang]
 const sep = lang === 'ar' ? '، ' : ', '
+// ATS parsers read date ranges as "2022 – Present", not "2022 to now"
+const when = (w: string) => (lang === 'en' ? w.replace(/ to now$/, ' – Present').replace(/ to /, ' – ') : w)
+const contact = [
+  { text: links.email, href: `mailto:${links.email}` },
+  { text: links.whatsappShown },
+  { text: links.linkedin.replace(/^https?:\/\/(www\.)?/, ''), href: links.linkedin },
+  { text: links.github.replace(/^https?:\/\//, ''), href: links.github },
+]
 ---
 <!doctype html>
 <html lang={lang} dir={c.dir}>
@@ -69,14 +79,13 @@ const sep = lang === 'ar' ? '، ' : ', '
 
     <main class="cv-sheet">
       <header class="cv-head">
-        <p class="label">{t.for}</p>
         <h1 class="cv-name">{c.name}</h1>
         <p class="cv-role">{title}</p>
         <p class="cv-contact">
-          <bdi dir="ltr">{links.email}</bdi>
-          <bdi dir="ltr">{links.whatsappShown}</bdi>
-          <bdi dir="ltr">{links.linkedin.replace(/^https?:\/\/(www\.)?/, '')}</bdi>
-          <bdi dir="ltr">{links.github.replace(/^https?:\/\//, '')}</bdi>
+          {/* the " | " is real text, so extracted contact details never run together */}
+          {contact.map((k) => (
+            <><bdi dir="ltr">{k.href ? <a href={k.href}>{k.text}</a> : k.text}</bdi><span class="cv-sep"> | </span></>
+          ))}
           <span>{c.places.benghazi}</span>
         </p>
         <p class="cv-summary">{role.summary[lang]}</p>
@@ -88,13 +97,13 @@ const sep = lang === 'ar' ? '، ' : ', '
           <article class="cv-item">
             <div class="cv-item-head">
               <h3><span>{e.r}</span>{sep}<span class="cv-org">{e.o}</span></h3>
-              <span class="cv-when">{e.w}</span>
+              <span class="cv-when">{when(e.w)}</span>
             </div>
             <ul>{e.points.slice(0, 3).map((p) => <li>{p}</li>)}</ul>
           </article>
         ))}
         {also.length > 0 && (
-          <p class="cv-also"><span class="label">{t.also}</span> {also.map((e) => `${e.r}${sep}${e.o} (${e.w})`).join(lang === 'ar' ? '؛ ' : '; ')}</p>
+          <p class="cv-also"><span class="label">{t.also}</span> {also.map((e) => `${e.r}${sep}${e.o} (${when(e.w)})`).join(lang === 'ar' ? '؛ ' : '; ')}</p>
         )}
       </section>
 
@@ -111,20 +120,23 @@ const sep = lang === 'ar' ? '، ' : ', '
         ))}
       </section>
 
-      <div class="cv-cols">
-        <section class="cv-sec">
-          <h2 class="label">{t.skills}</h2>
-          <ul class="cv-tags">{role.skills[lang].map((s) => <li>{s}</li>)}</ul>
-        </section>
-        <section class="cv-sec">
-          <h2 class="label">{t.education}</h2>
-          <ul class="cv-list">{bgAt(0).map((s) => <li>{s}</li>)}</ul>
-          <h2 class="label">{t.recognition}</h2>
-          <ul class="cv-list">{recognition.map((s) => <li>{s}</li>)}</ul>
-          <h2 class="label">{t.languages}</h2>
-          <ul class="cv-list">{bgAt(3).map((s) => <li>{s}</li>)}</ul>
-        </section>
-      </div>
+      {/* one column, so a parser reads every section in order; skills as one plain line of keywords */}
+      <section class="cv-sec">
+        <h2 class="label">{t.skills}</h2>
+        <p class="cv-skills">{role.skills[lang].join(lang === 'ar' ? '، ' : ', ')}</p>
+      </section>
+      <section class="cv-sec">
+        <h2 class="label">{t.education}</h2>
+        <ul class="cv-list">{bgAt(0).map((s) => <li>{s}</li>)}</ul>
+      </section>
+      <section class="cv-sec">
+        <h2 class="label">{t.recognition}</h2>
+        <ul class="cv-list">{recognition.map((s) => <li>{s}</li>)}</ul>
+      </section>
+      <section class="cv-sec">
+        <h2 class="label">{t.languages}</h2>
+        <p class="cv-skills">{bgAt(3).join(lang === 'ar' ? '؛ ' : '; ')}</p>
+      </section>
     </main>
   </body>
 </html>
@@ -158,18 +170,21 @@ const sep = lang === 'ar' ? '، ' : ', '
     background: var(--paper); color: var(--p-ink);
     box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 12px 40px rgb(0 0 0 / .08);
     font: 400 8.6pt/1.4 var(--font-text);
+    /* ligatures like "fi" can come out of a PDF as one odd glyph; keep every letter its own */
+    font-variant-ligatures: none;
   }
+  .cv-sheet a { color: inherit; text-decoration: none; }
+  .cv-sep { color: var(--p-line); }
   html[lang="ar"] .cv-sheet { font: 400 8.6pt/1.55 var(--font-arabic); }
   .cv-sheet .label { color: var(--p-muted); }
   .cv-name { font: 700 22pt/1 var(--font-display); letter-spacing: var(--track-display); margin-top: 2mm; }
   html[lang="ar"] .cv-name { font: 700 24pt/1.2 var(--font-arabic); letter-spacing: 0; }
   .cv-role { font-size: 12pt; font-weight: 500; margin-top: 1.5mm; }
-  .cv-contact { display: flex; flex-wrap: wrap; gap: 0 4mm; margin-top: 3mm; color: var(--p-ink-2); font-size: 7.8pt; }
+  .cv-contact { display: flex; flex-wrap: wrap; gap: 0 1mm; margin-top: 3mm; color: var(--p-ink-2); font-size: 7.8pt; }
   .cv-summary { margin-top: 3mm; color: var(--p-ink-2); max-width: 70ch; }
 
-  .cv-sec { margin-top: 3.5mm; padding-top: 2mm; border-top: 1px solid var(--p-line); }
-  .cv-sec > .label { margin-bottom: 2mm; }
-  .cv-sec > .label ~ .label { margin-top: 3mm; }
+  .cv-sec { margin-top: 2.5mm; padding-top: 1.5mm; border-top: 1px solid var(--p-line); }
+  .cv-sec > .label { margin-bottom: 1.5mm; }
   .cv-item { break-inside: avoid; }
   .cv-item + .cv-item { margin-top: 2mm; }
   .cv-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
@@ -184,14 +199,12 @@ const sep = lang === 'ar' ? '، ' : ', '
   .cv-also { margin-top: 3mm; color: var(--p-ink-2); font-size: 7.8pt; }
   .cv-also .label { margin-inline-end: 2mm; }
 
-  .cv-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; }
-  .cv-tags { display: flex; flex-wrap: wrap; gap: 1.5mm; }
-  .cv-tags li { padding: .5mm 2.5mm; border: 1px solid var(--p-line); border-radius: 999px; font-size: 7.8pt; }
+  .cv-skills { color: var(--p-ink-2); }
+  .cv-list { display: grid; gap: .5mm; }
 
   @media (max-width: 720px) {
     .cv-body { padding-inline: var(--space-3); }
     .cv-sheet { padding: var(--space-6) var(--space-5); }
-    .cv-cols { grid-template-columns: 1fr; }
     .cv-item-head { flex-direction: column; gap: 0; }
   }
 
@@ -200,7 +213,6 @@ const sep = lang === 'ar' ? '، ' : ', '
     .cv-bar { display: none; }
     .cv-body { padding: 0; background: #fff; }
     .cv-sheet { box-shadow: none; max-width: none; }
-    .cv-cols { grid-template-columns: 1fr 1fr; }
     .cv-item-head { flex-direction: row; }
   }
 </style>
