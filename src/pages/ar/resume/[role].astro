@@ -1,0 +1,10 @@
+---
+import { roles } from '../../../data/roles'
+import Resume from '../../../layouts/Resume.astro'
+
+export function getStaticPaths() {
+  return roles.map((role) => ({ params: { role: role.slug }, props: { role } }))
+}
+const { role } = Astro.props
+---
+<Resume lang="ar" role={role} />

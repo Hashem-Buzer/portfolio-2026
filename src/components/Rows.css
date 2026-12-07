@@ -1,110 +1,345 @@
 /* Rows: Selected work + Experience as quiet expandable lines. */
-.rows { border-top: 1px solid var(--rule); }
+/* The list is one glass panel; rows are lines etched into it, not separate cards (no glass on glass). */
+.rows {
+  overflow: hidden;
+}
 
-.row { position: relative; border-bottom: 1px solid var(--rule); }
+.row {
+  position: relative;
+}
+.row + .row {
+  border-top: 1px solid var(--glass-line);
+}
 /* Accent bar grows from the top when the row opens */
 .row::before {
-  content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 2px; z-index: 1;
-  background: var(--accent); transform: scaleY(0); transform-origin: top;
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  z-index: 1;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
   transition: transform var(--dur-base) var(--ease-out);
 }
-.row.is-open::before { transform: scaleY(1); }
+.row.is-open::before {
+  transform: scaleY(1);
+}
 
 .row-btn {
-  display: grid; align-items: baseline; column-gap: var(--space-6);
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .9fr) 14px;
-  width: 100%; min-height: var(--control); padding: var(--space-5, 20px) var(--space-2) var(--space-5, 20px) var(--space-4);
-  text-align: start; color: var(--ink-2);
+  display: grid;
+  align-items: baseline;
+  column-gap: var(--space-6);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.9fr) 14px;
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--space-5) var(--space-6);
+  text-align: start;
+  color: var(--ink-2);
 }
-.row-btn:focus-visible { outline-offset: -2px; }
+.row-btn:focus-visible {
+  outline-offset: -2px;
+}
+/* The panel clips its corners, so the first and last rows follow its curve to keep the whole focus ring visible. */
+.row:first-child .row-btn {
+  border-start-start-radius: var(--r-panel);
+  border-start-end-radius: var(--r-panel);
+}
+.row:last-child .row-btn[aria-expanded="false"] {
+  border-end-start-radius: var(--r-panel);
+  border-end-end-radius: var(--r-panel);
+}
 .row-title {
-  font: 500 20px/1.25 var(--font-mono); letter-spacing: -0.02em; color: var(--ink); min-width: 0;
+  font: 500 var(--text-lg) / 1.25 var(--font-text);
+  letter-spacing: var(--track-text);
+  color: var(--ink);
+  min-width: 0;
   transition: transform var(--dur-base) var(--ease-out);
 }
-.row-meta, .row-place { font-size: 14px; line-height: 1.4; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
-.row-place { display: flex; align-items: baseline; gap: var(--space-2); transition: color var(--dur-fast) var(--ease-out); }
-.row-dot {
-  flex: none; align-self: center; width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
-  opacity: 0; transform: scale(.4);
-  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
+.row-meta,
+.row-place {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.row.is-lit .row-place { color: var(--ink); }
-.row.is-lit .row-dot { opacity: 1; transform: none; }
+.row-place {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.row-dot {
+  flex: none;
+  align-self: center;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+.row.is-lit .row-place {
+  color: var(--ink);
+}
+.row.is-lit .row-dot {
+  opacity: 1;
+  transform: none;
+}
 
 /* Plus that turns into a minus: two hairlines, the vertical one folds flat */
-.row-sign { position: relative; justify-self: end; align-self: center; width: 11px; height: 11px; }
-.row-sign::before, .row-sign::after {
-  content: ""; position: absolute; inset-block-start: 5px; inset-inline: 0; height: 1px; background: var(--ink);
+.row-sign {
+  position: relative;
+  justify-self: end;
+  align-self: center;
+  width: 11px;
+  height: 11px;
+}
+.row-sign::before,
+.row-sign::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--ink);
   transition: transform var(--dur-base) var(--ease-out);
 }
-.row-sign::after { transform: rotate(90deg); }
-.row.is-open .row-sign::after { transform: rotate(0deg); }
-
-@media (hover: hover) and (pointer: fine) {
-  .row-btn { transition: background-color var(--dur-fast) var(--ease-out); }
-  .row-btn:hover { background: var(--surface); }
-  .row-btn:hover .row-title { transform: translateX(4px); }
-  [dir="rtl"] .row-btn:hover .row-title { transform: translateX(-4px); }
+.row-sign::after {
+  transform: rotate(90deg);
 }
-.row.is-open .row-btn { background: var(--surface); }
-
-/* ---------- Panel: grid-rows 0fr -> 1fr. Visibility keeps closed text out of tab/AT order. ---------- */
-.row-panel {
-  display: grid; grid-template-rows: 0fr; visibility: hidden; background: var(--surface);
-  transition: grid-template-rows var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+.row.is-open .row-sign::after {
+  transform: rotate(0deg);
 }
+
+html.has-cursor .row-btn {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+html.has-cursor .row-btn:hover {
+  background: var(--glass-hover);
+}
+html.has-cursor .row-btn:hover .row-title {
+  transform: translateX(4px);
+}
+html.has-cursor[dir="rtl"] .row-btn:hover .row-title {
+  transform: translateX(-4px);
+}
+.row.is-open .row-btn,
 .row.is-open .row-panel {
-  grid-template-rows: 1fr; visibility: visible;
-  transition: grid-template-rows 320ms var(--ease-drawer), visibility 0s;
+  background: var(--glass-hover);
 }
-.row-panel-inner { min-height: 0; overflow: hidden; }
+.row-btn:active .row-title {
+  transform: scale(0.99);
+}
+
+/* ---------- Panel: Motion springs its height (ProjectCard.tsx). Closed = height 0 + hidden, so
+   closed text is out of the tab and screen-reader order; inline styles from Motion win over these. ---------- */
+.row-panel {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 .row-sheet {
-  display: grid; row-gap: var(--space-4); max-width: 68ch;
-  padding: 0 var(--space-4) var(--space-6);
+  display: grid;
+  row-gap: var(--space-4);
+  max-width: 68ch;
+  padding: 0 var(--space-6) var(--space-6);
 }
-.row-desc { font: 400 16px/1.6 var(--font-mono); color: var(--ink); }
-.row-points { display: grid; gap: var(--space-1); }
+.row-desc {
+  font: 400 var(--text-base) / 1.6 var(--font-text);
+  color: var(--ink);
+}
+.row-points {
+  display: grid;
+  gap: var(--space-1);
+}
 .row-points li {
-  display: grid; grid-template-columns: 2ch minmax(0, 1fr); column-gap: var(--space-2);
-  font-size: 14px; line-height: 1.6; color: var(--ink-2);
-  opacity: 0; transform: translateY(4px);
-  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  column-gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
-.row-points li::before { content: "—"; color: var(--muted); }
+.row-points li::before {
+  content: "—";
+  color: var(--muted);
+}
 .row.is-open .row-points li {
-  opacity: 1; transform: none;
+  opacity: 1;
+  transform: none;
   transition-duration: var(--dur-base);
   transition-delay: calc(90ms + var(--i, 0) * 40ms);
 }
-.row-stack { padding-block-start: var(--space-3); border-top: 1px solid var(--rule); }
+/* stagger index per point, so the markup needs no inline style */
+.row-points li:nth-child(2) {
+  --i: 1;
+}
+.row-points li:nth-child(3) {
+  --i: 2;
+}
+.row-points li:nth-child(4) {
+  --i: 3;
+}
+.row-points li:nth-child(n + 5) {
+  --i: 4;
+}
+.row-stack {
+  padding-block-start: var(--space-3);
+  border-top: 1px solid var(--glass-line);
+}
+
+/* ---------- Work filter: glass pill, a droplet slides to the pressed option ---------- */
+.work-filter {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: var(--space-1);
+  margin-block-end: var(--space-6);
+}
+/* The droplet lives inside the pressed option, under its text; Motion slides it between options. */
+.work-filter-drop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-chip);
+  pointer-events: none;
+  background: var(--glass-drop);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 0 1px var(--glass-line),
+    0 2px 8px -2px var(--shade);
+}
+.work-filter-text {
+  position: relative;
+}
+.work-filter-item {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  padding-inline: var(--space-3);
+}
+.work-filter-item,
+.work-filter-item:hover,
+.work-filter-item[aria-pressed="true"] {
+  background: transparent;
+}
+.work-filter-item {
+  transition:
+    color var(--dur-base) var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.work-filter-item:active {
+  transform: scale(0.96);
+}
+html.has-cursor .work-filter-item:hover {
+  color: var(--ink);
+}
+@media (prefers-contrast: more) {
+  .work-filter-drop {
+    box-shadow: inset 0 0 0 2px var(--rule-strong);
+  }
+}
+
+/* ---------- Empty filter result ---------- */
+.rows-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  color: var(--ink-2);
+}
+html[lang="ar"] .rows-state {
+  font-family: var(--font-arabic);
+}
+@media (max-width: 720px) {
+  .rows-state {
+    padding: var(--space-4);
+  }
+}
 
 /* ---------- Arabic ---------- */
-html[lang="ar"] .row-title { font: 500 20px/1.5 var(--font-arabic); letter-spacing: 0; }
-html[lang="ar"] .row-meta, html[lang="ar"] .row-place { font-family: var(--font-arabic); font-size: 15px; }
-html[lang="ar"] .row-desc { font: 400 17px/1.8 var(--font-arabic); }
-html[lang="ar"] .row-points li { font-family: var(--font-arabic); font-size: 15px; line-height: 1.8; }
+html[lang="ar"] .row-title {
+  font: 500 var(--text-lg) / 1.5 var(--font-arabic);
+  letter-spacing: 0;
+}
+html[lang="ar"] .row-meta,
+html[lang="ar"] .row-place {
+  font-family: var(--font-arabic);
+  font-size: var(--text-base);
+}
+html[lang="ar"] .row-desc {
+  font: 400 var(--text-base) / 1.8 var(--font-arabic);
+}
+html[lang="ar"] .row-points li {
+  font-family: var(--font-arabic);
+  font-size: var(--text-base);
+  line-height: 1.8;
+}
 
 /* ---------- Reduced motion: instant panels, no stagger ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .row-panel, .row.is-open .row-panel, .row::before, .row-title,
-  .row-points li, .row.is-open .row-points li, .row-sign::before, .row-sign::after { transition: none; }
-  .row-points li { opacity: 1; transform: none; }
+  .row::before,
+  .row-title,
+  .row-points li,
+  .row.is-open .row-points li,
+  .row-sign::before,
+  .row-sign::after {
+    transition: none;
+  }
+  .row-points li {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- Phones ---------- */
 @media (max-width: 720px) {
   .row-btn {
-    grid-template-columns: minmax(0, 1fr) auto 14px; row-gap: var(--space-1); column-gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr) auto 14px;
+    row-gap: var(--space-1);
+    column-gap: var(--space-3);
     grid-template-areas: "title title sign" "meta place .";
-    padding: var(--space-4) var(--space-2) var(--space-4) var(--space-3);
+    padding: var(--space-4);
   }
-  .row-title { grid-area: title; font-size: 17px; }
-  html[lang="ar"] .row-title { font-size: 18px; }
-  .row-meta { grid-area: meta; }
-  .row-place { grid-area: place; justify-content: flex-end; text-align: end; }
-  .row-sign { grid-area: sign; }
-  .row-meta, .row-place { font-size: 13px; }
-  .row-sheet { padding: 0 var(--space-3) var(--space-6); }
-  .row-desc { font-size: 15px; }
-  html[lang="ar"] .row-desc { font-size: 16px; }
+  .work-filter {
+    border-radius: var(--radius-2xl);
+  } /* wraps to two lines here; a full pill would bulge */
+  .row-title {
+    grid-area: title;
+    font-size: var(--text-base);
+  }
+  html[lang="ar"] .row-title {
+    font-size: var(--text-lg);
+  }
+  .row-meta {
+    grid-area: meta;
+  }
+  .row-place {
+    grid-area: place;
+    justify-content: flex-end;
+    text-align: end;
+  }
+  .row-sign {
+    grid-area: sign;
+  }
+  .row-meta,
+  .row-place {
+    font-size: var(--text-sm);
+  }
+  .row-sheet {
+    padding: 0 var(--space-4) var(--space-5);
+  }
 }

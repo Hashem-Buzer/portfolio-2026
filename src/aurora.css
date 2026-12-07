@@ -1,0 +1,104 @@
+/* Aurora: the colour behind the glass, soft curtains of light drifting over the whole screen,
+   low and even, like a wash of colour rather than a spotlight.
+
+   Modelled on the "aurora background": stripes of colour drifting sideways under still stripes of
+   ground colour, blurred wide and kept faint, so the curtains shimmer as they pass. Our
+   colours only: blue and the accent orange, with a thin streak of yellow in the orange. Each colour
+   fades out to nothing before the next begins, and only one layer holds colour, so blue and orange
+   never mix into a third colour.
+
+   Cheap to run: the drifting layer moves by transform only (no repaint), exactly one period of its
+   bands per loop, so the loop has no seam. The bands are sized in vw so that period is known.
+   The bands lean at 100deg: one period along them is 60vw, which is 60vw / sin(100deg) = 60.92vw
+   across. */
+
+.aurora {
+  --au-blue: rgb(47 127 184);
+  --au-orange: rgb(255 106 31); /* the accent */
+  --au-yellow: rgb(255 196 70);
+  --au-band: var(--ground);
+  position: fixed;
+  inset: -60px;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  filter: blur(28px);
+  opacity: 0.42;
+  /* a little stronger at the top, never gone at the bottom */
+  -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6));
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6));
+}
+[data-theme="dark"] .aurora {
+  opacity: 0.31; /* keeps --muted text at 4.5:1 over the brightest drift */
+  --au-blue: rgb(40 110 190);
+  --au-yellow: rgb(240 176 50);
+}
+
+.aurora::before,
+.aurora > div {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+/* the still layer: stripes of ground colour over the drifting colour */
+.aurora::before {
+  right: 0;
+  z-index: 1;
+  opacity: 0.45;
+  background-image: repeating-linear-gradient(
+    100deg,
+    var(--au-band) 0,
+    var(--au-band) 21vw,
+    transparent 30vw,
+    transparent 36vw,
+    var(--au-band) 48vw
+  );
+}
+/* the drifting layer: the colour, in finer bands of its own */
+.aurora > div {
+  width: calc(100% + 61vw);
+  background-image:
+    repeating-linear-gradient(
+      100deg,
+      var(--au-band) 0,
+      var(--au-band) 26.25vw,
+      transparent 37.5vw,
+      transparent 45vw,
+      var(--au-band) 60vw
+    ),
+    repeating-linear-gradient(
+      100deg,
+      var(--au-blue) 0,
+      var(--au-blue) 7vw,
+      transparent 11vw,
+      var(--au-orange) 15vw,
+      var(--au-yellow) 17.5vw,
+      var(--au-orange) 20vw,
+      transparent 24vw,
+      var(--au-blue) 30vw
+    );
+  will-change: transform;
+  animation: aurora 40s linear infinite;
+}
+[dir="rtl"] .aurora > div {
+  animation-direction: reverse;
+}
+
+@keyframes aurora {
+  to {
+    transform: translateX(-60.92vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora > div {
+    animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .aurora {
+    display: none;
+  }
+}

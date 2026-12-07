@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { grid, mask } from './map'
-import { cssVar } from './theme'
-import { finePointer } from './motion'
-
 // Places as [lon, lat] live in Hero.jsx so its readout can use them without loading this chunk.
-import { places, HOME } from './components/Hero'
+import { HOME, places } from './components/Hero'
+import { grid, mask } from './map'
+import { finePointer } from './motion'
+import { cssVar } from './theme'
 
 export { places }
+
 const K = 0.1
 const COS = Math.cos((35 * Math.PI) / 180)
 const toXY = ([lon, lat]) => new THREE.Vector3((lon - 20) * COS * K, (lat - 35) * K, 0)
@@ -38,7 +38,11 @@ function dotTexture() {
 const paint = (mat, name) => {
   const v = cssVar(name)
   const col = mat.uniforms?.uColor.value || mat.color
-  if (v) { try { col.set(v.length === 9 ? v.slice(0, 7) : v) } catch {} }
+  if (v) {
+    try {
+      col.set(v.length === 9 ? v.slice(0, 7) : v)
+    } catch {}
+  }
 }
 
 // Land dots. Each dot rises into place after a delay that grows with its distance from Benghazi,
@@ -84,7 +88,10 @@ export default function Scene({ labels, notes, active, onActive }) {
   // Set by the effect: re-measures pin tag widths for edge flipping
   const measureRef = useRef(null)
 
-  useEffect(() => { measureRef.current?.(); redrawRef.current?.() }, [active, labels])
+  useEffect(() => {
+    measureRef.current?.()
+    redrawRef.current?.()
+  }, [active, labels])
 
   useEffect(() => {
     const el = mount.current
@@ -127,12 +134,18 @@ export default function Scene({ labels, notes, active, onActive }) {
     dGeo.setAttribute('aDelay', new THREE.Float32BufferAttribute(delay, 1))
     // --map-dot is already a muted tone per theme, so it is drawn nearly opaque
     const dMat = new THREE.ShaderMaterial({
-      vertexShader: DOT_VERT, fragmentShader: DOT_FRAG,
-      transparent: true, depthWrite: false,
+      vertexShader: DOT_VERT,
+      fragmentShader: DOT_FRAG,
+      transparent: true,
+      depthWrite: false,
       uniforms: {
-        uTime: { value: reduce ? 100 : 0 }, uSize: { value: 3 * dpr }, uPulse: { value: -100 },
-        uFocus: { value: new THREE.Vector2() }, uOpacity: { value: 0.9 },
-        uColor: { value: new THREE.Color(0x999999) }, uAccent: { value: new THREE.Color(0xff6a1f) },
+        uTime: { value: reduce ? 100 : 0 },
+        uSize: { value: 3 * dpr },
+        uPulse: { value: -100 },
+        uFocus: { value: new THREE.Vector2() },
+        uOpacity: { value: 0.9 },
+        uColor: { value: new THREE.Color(0x999999) },
+        uAccent: { value: new THREE.Color(0xff6a1f) },
       },
     })
     map.add(new THREE.Points(dGeo, dMat))
@@ -156,7 +169,13 @@ export default function Scene({ labels, notes, active, onActive }) {
 
     // Place markers
     const mGeo = new THREE.BufferGeometry().setFromPoints(Object.values(places).map(toXY))
-    const mMat = new THREE.PointsMaterial({ color: 0xff6a1f, size: 7 * dpr, sizeAttenuation: false, map: tex, alphaTest: 0.5 })
+    const mMat = new THREE.PointsMaterial({
+      color: 0xff6a1f,
+      size: 7 * dpr,
+      sizeAttenuation: false,
+      map: tex,
+      alphaTest: 0.5,
+    })
     map.add(new THREE.Points(mGeo, mMat))
 
     // Home ring that pulses
@@ -168,22 +187,32 @@ export default function Scene({ labels, notes, active, onActive }) {
     // A small light travelling along each arc, in ink so it reads against the accent line
     const tGeo = new THREE.BufferGeometry()
     tGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(arcs.length * 3), 3))
-    const tMat = new THREE.PointsMaterial({ color: 0x1a1a1a, size: 4 * dpr, sizeAttenuation: false, map: tex, alphaTest: 0.5, transparent: true })
+    const tMat = new THREE.PointsMaterial({
+      color: 0x1a1a1a,
+      size: 4 * dpr,
+      sizeAttenuation: false,
+      map: tex,
+      alphaTest: 0.5,
+      transparent: true,
+    })
     map.add(new THREE.Points(tGeo, tMat))
 
     const applyColors = () => {
       paint(dMat, '--map-dot')
-      try { dMat.uniforms.uAccent.value.set(cssVar('--accent') || '#ff6a1f') } catch {}
+      try {
+        dMat.uniforms.uAccent.value.set(cssVar('--accent') || '#ff6a1f')
+      } catch {}
       paint(mMat, '--accent')
       paint(rMat, '--accent')
       paint(tMat, '--ink')
-      arcs.forEach((a) => paint(a.mat, '--accent'))
+      for (const a of arcs) paint(a.mat, '--accent')
     }
     applyColors()
 
     const labelEls = [...el.querySelectorAll('[data-place]')]
     const world = new THREE.Vector3()
-    let w = 0, h = 0
+    let w = 0
+    let h = 0
     // Tag widths and page direction, read only when something changes (resize, place, language,
     // fonts), never per frame. The tag sits to the reading-end side of its pin; if it would not
     // fit there and the other side has more room, .flip moves it across.
@@ -196,7 +225,9 @@ export default function Scene({ labels, notes, active, onActive }) {
     }
     measureRef.current = measure
     measure()
-    document.fonts?.ready.then(() => { if (measureRef.current === measure) measure() })
+    document.fonts?.ready.then(() => {
+      if (measureRef.current === measure) measure()
+    })
     const placeLabels = () => {
       for (const n of labelEls) {
         world.copy(toXY(places[n.dataset.place]))
@@ -290,8 +321,10 @@ export default function Scene({ labels, notes, active, onActive }) {
     }
 
     const mouse = { x: 0, y: 0 }
-    const tilt = !reduce && finePointer()
+    // Some screens report touch even with a mouse attached: a real mouse move turns the tilt on.
+    let tilt = !reduce && finePointer()
     const onMove = (e) => {
+      if (!tilt && !reduce && e.pointerType === 'mouse') tilt = true
       mouse.x = e.clientX / window.innerWidth - 0.5
       mouse.y = e.clientY / window.innerHeight - 0.5
     }
@@ -307,7 +340,9 @@ export default function Scene({ labels, notes, active, onActive }) {
     scheme.addEventListener?.('change', onTheme)
 
     let visible = true
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+    })
     io.observe(el)
 
     // Resize on any change to the canvas box, not only window resizes.
@@ -317,7 +352,9 @@ export default function Scene({ labels, notes, active, onActive }) {
 
     // Animation time only moves on frames that are drawn, so the arcs
     // draw in when the map is first seen, not in a hidden tab.
-    let raf, time = 0, last = 0
+    let raf
+    let time = 0
+    let last = 0
     const loop = (now) => {
       raf = requestAnimationFrame(loop)
       const dt = last ? Math.min((now - last) / 1000, 0.1) : 0
@@ -326,7 +363,10 @@ export default function Scene({ labels, notes, active, onActive }) {
       time += dt
       frame(time, dt)
     }
-    if (reduce) redrawRef.current = () => { if (w) frame(10) }
+    if (reduce)
+      redrawRef.current = () => {
+        if (w) frame(10)
+      }
     else raf = requestAnimationFrame(loop)
 
     return () => {
@@ -338,7 +378,10 @@ export default function Scene({ labels, notes, active, onActive }) {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('themechange', onTheme)
       scheme.removeEventListener?.('change', onTheme)
-      scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() })
+      scene.traverse((o) => {
+        o.geometry?.dispose()
+        o.material?.dispose()
+      })
       tex.dispose()
       renderer.dispose()
       canvasBox.removeChild(renderer.domElement)
@@ -349,16 +392,31 @@ export default function Scene({ labels, notes, active, onActive }) {
   // So a pin only sets the place; it is cleared when the pointer leaves the whole map,
   // and only if the map (not a Work/Experience row) set it.
   const fromMap = useRef(false)
-  const pick = (id) => { fromMap.current = true; onActive(id) }
-  const release = () => { if (fromMap.current) { fromMap.current = false; onActive(null) } }
+  const pick = (id) => {
+    fromMap.current = true
+    onActive(id)
+  }
+  const release = () => {
+    if (fromMap.current) {
+      fromMap.current = false
+      onActive(null)
+    }
+  }
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: pointer-only cleanup; keyboard users get the same release on blur
     <div ref={mount} className="map" onMouseLeave={release}>
       <div className="map-canvas" />
       {Object.keys(places).map((id) => (
-        <span key={id} data-place={id} style={{ '--n': Object.keys(places).indexOf(id) }} className={`pin${id === HOME ? ' home' : ''}${active === id ? ' on' : ''}`}>
+        <span
+          key={id}
+          data-place={id}
+          style={{ '--n': Object.keys(places).indexOf(id) }}
+          className={`pin${id === HOME ? ' home' : ''}${active === id ? ' on' : ''}`}
+        >
           <b
             className="pin-tag"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: each pin is focusable so keyboard users can read its note
             tabIndex={0}
             role="img"
             aria-label={`${labels[id]}: ${notes[id]}`}

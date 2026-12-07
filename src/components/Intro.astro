@@ -1,0 +1,96 @@
+---
+// Starting screen: the HB mark is traced as an outline and fills in, then flies onto the header mark
+// while the frosted glass over the page clears. Plays once per tab session (the head script in
+// Page.astro sets intro-on); it never takes clicks and removes itself when done.
+import { HB_B, HB_H, HB_VIEWBOX } from './hb-mark'
+---
+<div class="intro" aria-hidden="true">
+  <div class="intro-glass"></div>
+  <svg class="intro-mark" viewBox={HB_VIEWBOX}>
+    <path class="intro-path" d={HB_H} pathLength="1" />
+    <path class="intro-path intro-path--b" d={HB_B} pathLength="1" fill-rule="evenodd" />
+  </svg>
+</div>
+<script is:inline>
+  (function () {
+    var root = document.documentElement
+    var intro = document.querySelector('.intro')
+    if (!intro || !root.classList.contains('intro-on')) return
+    var mark = intro.querySelector('.intro-mark')
+    var glass = intro.querySelector('.intro-glass')
+    var started = false, finished = false
+
+    function finish() {
+      if (finished) return
+      finished = true
+      root.classList.remove('intro-on') // shows the header mark in the same frame the flyer goes
+      intro.remove()
+      dispatchEvent(new Event('hb-intro-done'))
+    }
+
+    function fly() {
+      if (started) return
+      started = true
+      var target = document.querySelector('.header-mark svg')
+      var css = getComputedStyle(root)
+      var ease = css.getPropertyValue('--ease-in-out').trim() || 'ease-in-out'
+      var fade = glass.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: 800, delay: 150, easing: css.getPropertyValue('--ease-out').trim() || 'ease-out', fill: 'forwards' })
+      if (!target || !mark.animate) { fade.onfinish = finish; return }
+      // FLIP: measure both boxes, then move and scale the centred mark onto the header's.
+      var a = mark.getBoundingClientRect(), b = target.getBoundingClientRect()
+      var s = b.height / a.height
+      var dx = b.left - a.left, dy = b.top - a.top
+      var flight = mark.animate(
+        [{ transform: 'translate(0, 0) scale(1)' }, { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + s + ')' }],
+        { duration: 1000, easing: ease, fill: 'forwards' })
+      flight.onfinish = finish
+    }
+
+    // Fly as soon as the B has filled in; the timer covers a tab that was hidden or an animation that never ran.
+    intro.addEventListener('animationend', function (e) {
+      if (e.animationName === 'intro-fill' && e.target.classList.contains('intro-path--b')) fly()
+    })
+    setTimeout(fly, 2400)
+    setTimeout(finish, 4200)
+  })()
+</script>
+
+<style is:global>
+  .intro {
+    position: fixed; inset: 0; z-index: 100; pointer-events: none;
+    display: grid; place-items: center;
+  }
+  html:not(.intro-on) .intro { display: none; }
+  .intro-glass {
+    position: absolute; inset: 0;
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(28px) saturate(var(--glass-sat));
+    backdrop-filter: blur(28px) saturate(var(--glass-sat));
+    will-change: opacity;
+  }
+
+  /* transform-origin top left so the flight's translate lines up the two top-left corners */
+  .intro-mark {
+    position: relative; width: min(32vw, 168px); height: auto; overflow: visible; color: var(--ink);
+    transform-origin: 0 0; will-change: transform;
+  }
+  .intro-path {
+    fill: currentColor; fill-opacity: 0;
+    stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+    /* pathLength="1" makes the whole outline exactly one unit long, so dash 1 / offset 1 hides it */
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation:
+      intro-trace 1100ms var(--ease-in-out) 150ms forwards,
+      intro-fill 450ms var(--ease-out) 1250ms forwards;
+  }
+  .intro-path--b { animation-delay: 380ms, 1360ms; }
+
+  @keyframes intro-trace { to { stroke-dashoffset: 0; } }
+  @keyframes intro-fill { to { fill-opacity: 1; stroke-width: 0; } }
+
+  /* The header mark hides while the flyer is on its way, then takes over where it lands.
+     The delayed animation shows it anyway if the script never runs. */
+  html.intro-on .header-mark svg { opacity: 0; animation: intro-show 0s 4300ms forwards; }
+  @keyframes intro-show { to { opacity: 1; } }
+</style>

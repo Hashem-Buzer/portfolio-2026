@@ -1,25 +1,38 @@
 ---
 // One page, two languages. src/pages/index.astro renders English, src/pages/ar/index.astro Arabic.
 // Static parts render to plain HTML; interactive parts are React islands (src/islands.jsx).
-import '../tokens.css'
+import '../styles/global.css'
 import '../base.css'
+import '../glass.css'
+import '../aurora.css'
+import Footer from '../components/Footer.astro'
+import Intro from '../components/Intro.astro'
 import { content } from '../content'
-import { Footer } from '../components/Chrome'
 import {
-  HeaderIsland, HeroIsland, WorkIsland, ExperienceIsland,
-  NowIsland, BackgroundIsland, ContactIsland,
+  BackgroundIsland,
+  ContactIsland,
+  ExperienceIsland,
+  HeaderIsland,
+  HeroIsland,
+  NowIsland,
+  WorkIsland,
 } from '../islands'
 
-interface Props { lang: 'en' | 'ar' }
+interface Props {
+  lang: 'en' | 'ar'
+}
 const { lang } = Astro.props
 const c = content[lang]
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 const enHref = `${base}/`
 const arHref = `${base}/ar/`
 const langHref = lang === 'en' ? arHref : enHref
-const description = lang === 'en'
-  ? 'Hashem Buzer: Product Manager and Software Engineer in Benghazi, Libya.'
-  : 'هاشم بوزر: مدير منتجات ومهندس برمجيات في بنغازي، ليبيا.'
+const fontArabic = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap'
+const fontLatin = 'https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&display=swap'
+const description =
+  lang === 'en'
+    ? 'Hashem Buzer: Product Manager and Software Engineer in Benghazi, Libya.'
+    : 'هاشم بوزر: مدير منتجات ومهندس برمجيات في بنغازي، ليبيا.'
 ---
 <!doctype html>
 <html lang={lang} dir={c.dir}>
@@ -40,21 +53,58 @@ const description = lang === 'en'
         d.dataset.theme = t
         if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
       } catch (e) { document.documentElement.dataset.theme = 'light' }
+      // The HB starting screen (Intro.astro) plays on every load (opening, refreshing), except for
+      // reduced motion and right after the language switch (Header.tsx leaves a one-time note).
+      var switched = false
+      try { switched = sessionStorage.getItem('hb-lang-switch') === '1'; sessionStorage.removeItem('hb-lang-switch') } catch (e) {}
+      if (switched) document.documentElement.classList.add('lang-switched')
+      if (!switched && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on')
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    {/* Font CSS loads without blocking first paint (the hero text is the LCP); the text shows in
+        the fallback font and swaps when the web font lands. noscript keeps the plain link. */}
+    <link rel="preload" as="style" href={fontArabic} onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" as="style" href={fontLatin} onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript>
+      <link rel="stylesheet" href={fontArabic} />
+      <link rel="stylesheet" href={fontLatin} />
+    </noscript>
   </head>
   <body>
+    <!-- The target of every "#top" link (HB mark, Back to top). Not the header: it is sticky, so it is always in view. -->
+    <div id="top"></div>
+    <!-- The colour under the glass (aurora.css): slow curtains of sea, sand and sunset light. -->
+    <div class="aurora" aria-hidden="true"><div></div></div>
+    <!-- The water over it (glass.css, "pools"; water.js): the waves and the light the pointer leaves. -->
+    <canvas class="pools" aria-hidden="true"></canvas>
+    <Intro />
     <HeaderIsland client:load lang={lang} langHref={langHref} />
     <main class="page">
       <HeroIsland client:load lang={lang} />
-      <NowIsland client:visible lang={lang} />
-      <WorkIsland client:visible lang={lang} />
-      <ExperienceIsland client:visible lang={lang} />
-      <BackgroundIsland client:visible lang={lang} />
+      {/* client:idle, not client:visible: each of these hides its items below the fold to reveal
+          them on scroll (reveal.js), so they set up before the visitor reaches them. */}
+      <NowIsland client:idle lang={lang} />
+      <WorkIsland client:idle lang={lang} />
+      <ExperienceIsland client:idle lang={lang} />
+      <BackgroundIsland client:idle lang={lang} />
       <ContactIsland client:visible lang={lang} />
     </main>
-    <Footer c={c} />
+    <Footer lang={lang} />
+    <script>
+      // The page effects (smooth scroll, water, liquid glass) start once the page is idle: run at
+      // once they held the main thread (and forced a layout) right after first paint, which pushed
+      // back the hero text, the LCP. Until then the page scrolls natively under frosted glass.
+      import 'lenis/dist/lenis.css'
+      const boot = () => {
+        import('../scroll.js')
+        import('../water.js')
+        import('../lib/liquid-glass')
+      }
+      if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 2500 })
+      else setTimeout(boot, 1200)
+    </script>
   </body>
 </html>
