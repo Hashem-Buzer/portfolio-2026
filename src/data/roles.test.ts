@@ -112,7 +112,25 @@ describe('roles', () => {
 
       test('every tool named in skills is one the background lists', () => {
         const tools = content.en.bg[2].items.join(', ')
-        const named = ['React', 'Angular', 'TypeScript', 'Node.js', 'NestJS', 'PostgreSQL', 'Firebase', 'Three.js', 'Claude Code', 'Jira', 'Bitrix24', 'Scrum', 'Git', 'Vue', 'Python', 'Docker', 'AWS']
+        const named = [
+          'React',
+          'Angular',
+          'TypeScript',
+          'Node.js',
+          'NestJS',
+          'PostgreSQL',
+          'Firebase',
+          'Three.js',
+          'Claude Code',
+          'Jira',
+          'Bitrix24',
+          'Scrum',
+          'Git',
+          'Vue',
+          'Python',
+          'Docker',
+          'AWS',
+        ]
         for (const s of r.skills.en) for (const t of named) if (s.includes(t)) expect(tools).toContain(t)
       })
     })

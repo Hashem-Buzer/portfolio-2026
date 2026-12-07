@@ -22,14 +22,50 @@ export const content = {
     themeDark: 'Dark theme',
     workCols: ['No.', 'Project', 'Role', 'Place'],
     expCols: ['When', 'Role', 'Where'],
-    ui: { codes: { yr: 'YR', rl: 'RL', org: 'ORG', loc: 'LOC', st: 'ST' }, list: 'List', spec: 'Spec', viewLabel: 'Row view', timeline: 'Timeline', today: 'Now', sunrise: 'Sunrise', sunset: 'Sunset', kmFrom: 'km from Benghazi', base: 'Base', coords: 'Coordinates', distance: 'Distance', years: 'Years', open: 'Open', copyCode: 'Copy', copiedAt: 'Copied', version: 'v2.0', updated: 'Updated', nav: 'Sections', navWork: 'Work', navExp: 'Experience', navContact: 'Contact', backTop: 'Back to top', emailMe: 'Email me', fig: 'Mediterranean' },
+    ui: {
+      codes: { yr: 'YR', rl: 'RL', org: 'ORG', loc: 'LOC', st: 'ST' },
+      list: 'List',
+      spec: 'Spec',
+      viewLabel: 'Row view',
+      timeline: 'Timeline',
+      today: 'Now',
+      sunrise: 'Sunrise',
+      sunset: 'Sunset',
+      kmFrom: 'km from Benghazi',
+      base: 'Base',
+      coords: 'Coordinates',
+      distance: 'Distance',
+      years: 'Years',
+      open: 'Open',
+      copyCode: 'Copy',
+      copiedAt: 'Copied',
+      version: 'v2.0',
+      updated: 'Updated',
+      nav: 'Sections',
+      navWork: 'Work',
+      navExp: 'Experience',
+      navContact: 'Contact',
+      backTop: 'Back to top',
+      emailMe: 'Email me',
+      fig: 'Mediterranean',
+    },
     remote: 'Remote',
     kicker: 'Product Manager & Software Engineer, Benghazi',
     name: 'Hashem Buzer',
-    intro: 'I manage digital products from the first requirement to release, and I write the code when that is the quickest way to get there.',
-    intro2: 'Since 2020 I have worked with teams in Italy, Malta, Egypt, Tunisia and Turkey, mostly from home in Benghazi.',
+    intro:
+      'I manage digital products from the first requirement to release, and I write the code when that is the quickest way to get there.',
+    intro2:
+      'Since 2020 I have worked with teams in Italy, Malta, Egypt, Tunisia and Turkey, mostly from home in Benghazi.',
     mapNote: 'Where the work happened. Point at a place, or at a project below.',
-    places: { benghazi: 'Benghazi', tripoli: 'Tripoli', malta: 'Malta', italy: 'Italy', tunisia: 'Tunisia', egypt: 'Egypt', turkey: 'Turkey' },
+    places: {
+      benghazi: 'Benghazi',
+      tripoli: 'Tripoli',
+      malta: 'Malta',
+      italy: 'Italy',
+      tunisia: 'Tunisia',
+      egypt: 'Egypt',
+      turkey: 'Turkey',
+    },
     notes: {
       benghazi: 'Home. LTF office, GDG Benghazi, NTD 2026',
       tripoli: 'DevFest Libya and Techzaar',
@@ -48,12 +84,24 @@ export const content = {
     ],
 
     workTitle: 'Selected work',
-    workFilter: { label: 'Filter projects by type', all: 'All', product: 'Product', engineering: 'Engineering', community: 'Events & community', shown: 'Projects shown:', empty: 'No projects of this type yet.' },
+    workFilter: {
+      label: 'Filter projects by type',
+      all: 'All',
+      product: 'Product',
+      engineering: 'Engineering',
+      community: 'Events & community',
+      shown: 'Projects shown:',
+      empty: 'No projects of this type yet.',
+    },
 
     expTitle: 'Experience',
     exp: [
       {
-        id: 'ltf', w: '2026 to now', r: 'Benghazi Office Manager', o: 'Libyan Technology Foundation', place: 'benghazi',
+        id: 'ltf',
+        w: '2026 to now',
+        r: 'Benghazi Office Manager',
+        o: 'Libyan Technology Foundation',
+        place: 'benghazi',
         stack: [],
         points: [
           "Leads LTF's first official regional office, covering operations, admin and programmes in eastern Libya.",
@@ -63,7 +111,10 @@ export const content = {
         ],
       },
       {
-        id: 'freelance', w: '2022 to now', r: 'IT Product Manager', o: 'Freelance',
+        id: 'freelance',
+        w: '2022 to now',
+        r: 'IT Product Manager',
+        o: 'Freelance',
         stack: ['Jira', 'Scrum', 'Requirements', 'Budgeting'],
         points: [
           "Client's point of contact for web products, from needs and workflows to written specifications.",
@@ -72,7 +123,10 @@ export const content = {
         ],
       },
       {
-        id: 'senwan', w: '2026', r: 'System Administrator & IT Support', o: 'Senwan Holding Company',
+        id: 'senwan',
+        w: '2026',
+        r: 'System Administrator & IT Support',
+        o: 'Senwan Holding Company',
         stack: ['Bitrix24', 'CRM', 'Automation'],
         points: [
           'Designed Bitrix24 CRM workflows and sales pipelines for the sales and operations teams.',
@@ -81,7 +135,11 @@ export const content = {
         ],
       },
       {
-        id: 'neocad', w: '2025', r: 'Software Developer', o: 'NeoCad, Italy (remote)', place: 'italy',
+        id: 'neocad',
+        w: '2025',
+        r: 'Software Developer',
+        o: 'NeoCad, Italy (remote)',
+        place: 'italy',
         stack: ['NestJS', 'Angular', 'AI APIs'],
         points: [
           'Built full-stack features with a NestJS backend and CRUD operations.',
@@ -90,7 +148,11 @@ export const content = {
         ],
       },
       {
-        id: 'gdg', w: '2022 to 2025', r: 'Founder & Community Lead', o: 'Google Developer Groups Benghazi', place: 'benghazi',
+        id: 'gdg',
+        w: '2022 to 2025',
+        r: 'Founder & Community Lead',
+        o: 'Google Developer Groups Benghazi',
+        place: 'benghazi',
         stack: [],
         points: [
           'Founded GDG Benghazi with official approval from Google.',
@@ -100,7 +162,11 @@ export const content = {
         ],
       },
       {
-        id: 'avant', w: '2022', r: 'Frontend Developer', o: 'Avant, Malta (remote)', place: 'malta',
+        id: 'avant',
+        w: '2022',
+        r: 'Frontend Developer',
+        o: 'Avant, Malta (remote)',
+        place: 'malta',
         stack: ['React', 'JavaScript'],
         points: [
           'Built and maintained the Ventura admin dashboard with full CRUD support.',
@@ -108,7 +174,11 @@ export const content = {
         ],
       },
       {
-        id: 'naseem', w: '2021 to 2022', r: 'Software Engineer', o: 'Naseem Digital Solutions, Egypt (remote)', place: 'egypt',
+        id: 'naseem',
+        w: '2021 to 2022',
+        r: 'Software Engineer',
+        o: 'Naseem Digital Solutions, Egypt (remote)',
+        place: 'egypt',
         stack: [],
         points: [
           'Gathered and documented project requirements.',
@@ -117,7 +187,10 @@ export const content = {
         ],
       },
       {
-        id: 'mena', w: '2021 to 2022', r: 'Frontend Developer', o: 'MENA Technology Solutions',
+        id: 'mena',
+        w: '2021 to 2022',
+        r: 'Frontend Developer',
+        o: 'MENA Technology Solutions',
         stack: ['Angular', 'HTML', 'CSS'],
         points: [
           "Developed responsive UI components for the Babak System and Al-Ahly Club's platforms.",
@@ -125,7 +198,11 @@ export const content = {
         ],
       },
       {
-        id: 'rbk', w: '2020', r: 'Software Engineering Instructor', o: 'RebootKamp (RBK), Tunisia', place: 'tunisia',
+        id: 'rbk',
+        w: '2020',
+        r: 'Software Engineering Instructor',
+        o: 'RebootKamp (RBK), Tunisia',
+        place: 'tunisia',
         stack: ['JavaScript', 'Full-stack', 'Scrum'],
         points: [
           'Trained junior developers in full-stack web development through real-world projects.',
@@ -136,9 +213,30 @@ export const content = {
 
     bgTitle: 'Background',
     bg: [
-      { h: 'Education', items: ["Bachelor's in Software Engineering, Libyan International University, 2025", 'Computer Science coursework, University of Benghazi'] },
-      { h: 'Recognition', items: ['HackToAct MENA Hackathon, winning team', 'Hult Prize Campus Director, 2022 to 2023', 'Foundations of Project Management, Google', 'Training of Trainers, IREX'] },
-      { h: 'Tools', items: ['React, Angular, TypeScript, Node.js, NestJS', 'PostgreSQL, Firebase, Three.js', 'Claude Code, Jira, Bitrix24, Scrum'] },
+      {
+        h: 'Education',
+        items: [
+          "Bachelor's in Software Engineering, Libyan International University, 2025",
+          'Computer Science coursework, University of Benghazi',
+        ],
+      },
+      {
+        h: 'Recognition',
+        items: [
+          'HackToAct MENA Hackathon, winning team',
+          'Hult Prize Campus Director, 2022 to 2023',
+          'Foundations of Project Management, Google',
+          'Training of Trainers, IREX',
+        ],
+      },
+      {
+        h: 'Tools',
+        items: [
+          'React, Angular, TypeScript, Node.js, NestJS',
+          'PostgreSQL, Firebase, Three.js',
+          'Claude Code, Jira, Bitrix24, Scrum',
+        ],
+      },
       { h: 'Languages', items: ['Arabic, native', 'English, advanced'] },
     ],
 
@@ -163,14 +261,48 @@ export const content = {
     themeDark: 'الوضع الداكن',
     workCols: ['رقم', 'المشروع', 'الدور', 'المكان'],
     expCols: ['متى', 'الدور', 'أين'],
-    ui: { codes: { yr: 'السنة', rl: 'الدور', org: 'الجهة', loc: 'المكان', st: 'الأدوات' }, list: 'قائمة', spec: 'تفاصيل', viewLabel: 'طريقة العرض', timeline: 'الخط الزمني', today: 'الآن', sunrise: 'الشروق', sunset: 'الغروب', kmFrom: 'كم من بنغازي', base: 'المقر', coords: 'الإحداثيات', distance: 'المسافة', years: 'السنوات', open: 'فتح', copyCode: 'نسخ', copiedAt: 'نُسخ', version: 'v2.0', updated: 'آخر تحديث', nav: 'الأقسام', navWork: 'الأعمال', navExp: 'الخبرة', navContact: 'تواصل', backTop: 'إلى الأعلى', emailMe: 'راسلني', fig: 'البحر المتوسط' },
+    ui: {
+      codes: { yr: 'السنة', rl: 'الدور', org: 'الجهة', loc: 'المكان', st: 'الأدوات' },
+      list: 'قائمة',
+      spec: 'تفاصيل',
+      viewLabel: 'طريقة العرض',
+      timeline: 'الخط الزمني',
+      today: 'الآن',
+      sunrise: 'الشروق',
+      sunset: 'الغروب',
+      kmFrom: 'كم من بنغازي',
+      base: 'المقر',
+      coords: 'الإحداثيات',
+      distance: 'المسافة',
+      years: 'السنوات',
+      open: 'فتح',
+      copyCode: 'نسخ',
+      copiedAt: 'نُسخ',
+      version: 'v2.0',
+      updated: 'آخر تحديث',
+      nav: 'الأقسام',
+      navWork: 'الأعمال',
+      navExp: 'الخبرة',
+      navContact: 'تواصل',
+      backTop: 'إلى الأعلى',
+      emailMe: 'راسلني',
+      fig: 'البحر المتوسط',
+    },
     remote: 'عن بُعد',
     kicker: 'مدير منتجات ومهندس برمجيات، بنغازي',
     name: 'هاشم بوزر',
     intro: 'أدير المنتجات الرقمية من أول متطلب حتى الإطلاق، وأكتب الشيفرة بنفسي عندما تكون أسرع طريق إلى الهدف.',
     intro2: 'منذ 2020 عملت مع فرق في إيطاليا ومالطا ومصر وتونس وتركيا، وأغلب ذلك من مدينتي بنغازي.',
     mapNote: 'أين تمّ العمل. مرّر المؤشر على أي مكان، أو على مشروع في الأسفل.',
-    places: { benghazi: 'بنغازي', tripoli: 'طرابلس', malta: 'مالطا', italy: 'إيطاليا', tunisia: 'تونس', egypt: 'مصر', turkey: 'تركيا' },
+    places: {
+      benghazi: 'بنغازي',
+      tripoli: 'طرابلس',
+      malta: 'مالطا',
+      italy: 'إيطاليا',
+      tunisia: 'تونس',
+      egypt: 'مصر',
+      turkey: 'تركيا',
+    },
     notes: {
       benghazi: 'مدينتي. مكتب المؤسسة، GDG بنغازي، اليوم الوطني للتقنية 2026',
       tripoli: 'DevFest Libya و Techzaar',
@@ -189,12 +321,24 @@ export const content = {
     ],
 
     workTitle: 'أعمال مختارة',
-    workFilter: { label: 'تصفية المشاريع حسب النوع', all: 'الكل', product: 'إدارة المنتج', engineering: 'هندسة البرمجيات', community: 'فعاليات ومجتمع', shown: 'عدد المشاريع المعروضة:', empty: 'لا توجد مشاريع من هذا النوع بعد.' },
+    workFilter: {
+      label: 'تصفية المشاريع حسب النوع',
+      all: 'الكل',
+      product: 'إدارة المنتج',
+      engineering: 'هندسة البرمجيات',
+      community: 'فعاليات ومجتمع',
+      shown: 'عدد المشاريع المعروضة:',
+      empty: 'لا توجد مشاريع من هذا النوع بعد.',
+    },
 
     expTitle: 'الخبرات',
     exp: [
       {
-        id: 'ltf', w: '2026 إلى الآن', r: 'مدير مكتب بنغازي', o: 'المؤسسة الليبية للتقنية', place: 'benghazi',
+        id: 'ltf',
+        w: '2026 إلى الآن',
+        r: 'مدير مكتب بنغازي',
+        o: 'المؤسسة الليبية للتقنية',
+        place: 'benghazi',
         stack: [],
         points: [
           'إدارة أول مكتب إقليمي رسمي للمؤسسة، بما يشمل العمليات والإدارة والبرامج في شرق ليبيا.',
@@ -204,7 +348,10 @@ export const content = {
         ],
       },
       {
-        id: 'freelance', w: '2022 إلى الآن', r: 'مدير منتجات تقنية', o: 'عمل حر',
+        id: 'freelance',
+        w: '2022 إلى الآن',
+        r: 'مدير منتجات تقنية',
+        o: 'عمل حر',
         stack: ['Jira', 'Scrum', 'المتطلبات', 'الميزانية'],
         points: [
           'نقطة التواصل مع العميل في منتجات الويب، من فهم احتياجاته إلى كتابة المواصفات.',
@@ -213,7 +360,10 @@ export const content = {
         ],
       },
       {
-        id: 'senwan', w: '2026', r: 'مدير أنظمة ودعم تقني', o: 'شركة صنوان القابضة',
+        id: 'senwan',
+        w: '2026',
+        r: 'مدير أنظمة ودعم تقني',
+        o: 'شركة صنوان القابضة',
         stack: ['Bitrix24', 'CRM', 'الأتمتة'],
         points: [
           'تصميم مسارات عمل ومسارات مبيعات على Bitrix24 لفريقي المبيعات والعمليات.',
@@ -222,7 +372,11 @@ export const content = {
         ],
       },
       {
-        id: 'neocad', w: '2025', r: 'مطوّر برمجيات', o: 'NeoCad، إيطاليا (عن بُعد)', place: 'italy',
+        id: 'neocad',
+        w: '2025',
+        r: 'مطوّر برمجيات',
+        o: 'NeoCad، إيطاليا (عن بُعد)',
+        place: 'italy',
         stack: ['NestJS', 'Angular', 'AI APIs'],
         points: [
           'بناء ميزات متكاملة على خادم NestJS مع عمليات CRUD.',
@@ -231,7 +385,11 @@ export const content = {
         ],
       },
       {
-        id: 'gdg', w: '2022 إلى 2025', r: 'مؤسس وقائد المجتمع', o: 'Google Developer Groups بنغازي', place: 'benghazi',
+        id: 'gdg',
+        w: '2022 إلى 2025',
+        r: 'مؤسس وقائد المجتمع',
+        o: 'Google Developer Groups بنغازي',
+        place: 'benghazi',
         stack: [],
         points: [
           'تأسيس GDG بنغازي بموافقة رسمية من Google.',
@@ -241,7 +399,11 @@ export const content = {
         ],
       },
       {
-        id: 'avant', w: '2022', r: 'مطوّر واجهات', o: 'Avant، مالطا (عن بُعد)', place: 'malta',
+        id: 'avant',
+        w: '2022',
+        r: 'مطوّر واجهات',
+        o: 'Avant، مالطا (عن بُعد)',
+        place: 'malta',
         stack: ['React', 'JavaScript'],
         points: [
           'بناء لوحة تحكم Ventura وصيانتها مع دعم كامل لعمليات CRUD.',
@@ -249,7 +411,11 @@ export const content = {
         ],
       },
       {
-        id: 'naseem', w: '2021 إلى 2022', r: 'مهندس برمجيات', o: 'Naseem Digital Solutions، مصر (عن بُعد)', place: 'egypt',
+        id: 'naseem',
+        w: '2021 إلى 2022',
+        r: 'مهندس برمجيات',
+        o: 'Naseem Digital Solutions، مصر (عن بُعد)',
+        place: 'egypt',
         stack: [],
         points: [
           'جمع متطلبات المشاريع وتوثيقها.',
@@ -258,7 +424,10 @@ export const content = {
         ],
       },
       {
-        id: 'mena', w: '2021 إلى 2022', r: 'مطوّر واجهات', o: 'MENA Technology Solutions',
+        id: 'mena',
+        w: '2021 إلى 2022',
+        r: 'مطوّر واجهات',
+        o: 'MENA Technology Solutions',
         stack: ['Angular', 'HTML', 'CSS'],
         points: [
           'تطوير مكوّنات واجهة متجاوبة لمنصتي Babak System والنادي الأهلي.',
@@ -266,7 +435,11 @@ export const content = {
         ],
       },
       {
-        id: 'rbk', w: '2020', r: 'مدرّب هندسة برمجيات', o: 'RebootKamp (RBK)، تونس', place: 'tunisia',
+        id: 'rbk',
+        w: '2020',
+        r: 'مدرّب هندسة برمجيات',
+        o: 'RebootKamp (RBK)، تونس',
+        place: 'tunisia',
         stack: ['JavaScript', 'تطوير شامل', 'Scrum'],
         points: [
           'تدريب مطورين مبتدئين على تطوير الويب الشامل من خلال مشاريع واقعية.',
@@ -277,9 +450,27 @@ export const content = {
 
     bgTitle: 'الخلفية',
     bg: [
-      { h: 'التعليم', items: ['بكالوريوس هندسة البرمجيات، الجامعة الليبية الدولية، 2025', 'دراسة علوم الحاسوب، جامعة بنغازي'] },
-      { h: 'الإنجازات', items: ['هاكاثون HackToAct على مستوى المنطقة، الفريق الفائز', 'مدير برنامج Hult Prize في الحرم الجامعي، 2022 إلى 2023', 'أساسيات إدارة المشاريع، Google', 'تدريب المدربين، IREX'] },
-      { h: 'الأدوات', items: ['React و Angular و TypeScript و Node.js و NestJS', 'PostgreSQL و Firebase و Three.js', 'Claude Code و Jira و Bitrix24 و Scrum'] },
+      {
+        h: 'التعليم',
+        items: ['بكالوريوس هندسة البرمجيات، الجامعة الليبية الدولية، 2025', 'دراسة علوم الحاسوب، جامعة بنغازي'],
+      },
+      {
+        h: 'الإنجازات',
+        items: [
+          'هاكاثون HackToAct على مستوى المنطقة، الفريق الفائز',
+          'مدير برنامج Hult Prize في الحرم الجامعي، 2022 إلى 2023',
+          'أساسيات إدارة المشاريع، Google',
+          'تدريب المدربين، IREX',
+        ],
+      },
+      {
+        h: 'الأدوات',
+        items: [
+          'React و Angular و TypeScript و Node.js و NestJS',
+          'PostgreSQL و Firebase و Three.js',
+          'Claude Code و Jira و Bitrix24 و Scrum',
+        ],
+      },
       { h: 'اللغات', items: ['العربية، اللغة الأم', 'الإنجليزية، مستوى متقدم'] },
     ],
 

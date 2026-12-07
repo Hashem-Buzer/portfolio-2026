@@ -1,17 +1,18 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { world, worldMask } from './world'
+import { HOME, places } from './components/Hero'
 import { cssVar } from './theme'
-import { places, HOME } from './components/Hero'
+import { world, worldMask } from './world'
 
 // A dotted Earth that turns to face Benghazi when it comes into view. Drag to spin it;
 // let go and a spring brings it back home. It stops drawing once it has settled.
 const RAD = Math.PI / 180
-const sphere = ([lon, lat], r = 1) => new THREE.Vector3(
-  Math.cos(lat * RAD) * Math.sin(lon * RAD) * r,
-  Math.sin(lat * RAD) * r,
-  Math.cos(lat * RAD) * Math.cos(lon * RAD) * r,
-)
+const sphere = ([lon, lat], r = 1) =>
+  new THREE.Vector3(
+    Math.cos(lat * RAD) * Math.sin(lon * RAD) * r,
+    Math.sin(lat * RAD) * r,
+    Math.cos(lat * RAD) * Math.cos(lon * RAD) * r,
+  )
 
 const VERT = `
   attribute float aDelay;
@@ -76,12 +77,14 @@ export default function Globe() {
     // Land dots on a Fibonacci sphere, kept where the world mask says land
     const bits = Uint8Array.from(atob(worldMask), (ch) => ch.charCodeAt(0))
     const homeV = sphere(places[HOME])
-    const pos = [], delay = []
-    const N = 9000, GOLD = Math.PI * (3 - Math.sqrt(5))
+    const pos = []
+    const delay = []
+    const N = 9000
+    const GOLD = Math.PI * (3 - Math.sqrt(5))
     for (let i = 0; i < N; i++) {
       const y = 1 - (2 * (i + 0.5)) / N
       const lat = Math.asin(y) / RAD
-      const lon = ((((i * GOLD) / RAD) % 360) + 360) % 360 - 180
+      const lon = (((((i * GOLD) / RAD) % 360) + 360) % 360) - 180
       const r = Math.min(world.rows - 1, Math.floor((lat + 90) / world.step))
       const c = Math.min(world.cols - 1, Math.floor((lon + 180) / world.step))
       const k = r * world.cols + c
@@ -95,28 +98,37 @@ export default function Globe() {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
     geo.setAttribute('aDelay', new THREE.Float32BufferAttribute(delay, 1))
     const dMat = new THREE.ShaderMaterial({
-      vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
-      uniforms: { uTime: { value: reduce ? 100 : 0 }, uSize: { value: 2.4 * dpr }, uColor: { value: new THREE.Color(0x999999) } },
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: reduce ? 100 : 0 },
+        uSize: { value: 2.4 * dpr },
+        uColor: { value: new THREE.Color(0x999999) },
+      },
     })
     spin.add(new THREE.Points(geo, dMat))
 
     // Arcs from home to each place, lifted off the surface
     const SEG = 40
     const arcMat = new THREE.LineBasicMaterial({ color: 0xff6a1f, transparent: true, opacity: 0.95 })
-    const arcs = Object.entries(places).filter(([id]) => id !== HOME).map(([, ll]) => {
-      const b = sphere(ll)
-      const ang = homeV.angleTo(b)
-      const pts = []
-      for (let s = 0; s <= SEG; s++) {
-        const t = s / SEG
-        const q = new THREE.Vector3().copy(homeV).lerp(b, t).normalize()
-        pts.push(q.multiplyScalar(1 + Math.sin(Math.PI * t) * ang * 0.35))
-      }
-      const g = new THREE.BufferGeometry().setFromPoints(pts)
-      g.setDrawRange(0, reduce ? SEG + 1 : 0)
-      spin.add(new THREE.Line(g, arcMat))
-      return g
-    })
+    const arcs = Object.entries(places)
+      .filter(([id]) => id !== HOME)
+      .map(([, ll]) => {
+        const b = sphere(ll)
+        const ang = homeV.angleTo(b)
+        const pts = []
+        for (let s = 0; s <= SEG; s++) {
+          const t = s / SEG
+          const q = new THREE.Vector3().copy(homeV).lerp(b, t).normalize()
+          pts.push(q.multiplyScalar(1 + Math.sin(Math.PI * t) * ang * 0.35))
+        }
+        const g = new THREE.BufferGeometry().setFromPoints(pts)
+        g.setDrawRange(0, reduce ? SEG + 1 : 0)
+        spin.add(new THREE.Line(g, arcMat))
+        return g
+      })
 
     // Place markers, home a little larger
     const dot = (() => {
@@ -124,13 +136,31 @@ export default function Globe() {
       cv.width = cv.height = 32
       const g = cv.getContext('2d')
       g.fillStyle = '#fff'
-      g.beginPath(); g.arc(16, 16, 14, 0, Math.PI * 2); g.fill()
+      g.beginPath()
+      g.arc(16, 16, 14, 0, Math.PI * 2)
+      g.fill()
       return new THREE.CanvasTexture(cv)
     })()
-    const mMat = new THREE.PointsMaterial({ color: 0xff6a1f, size: 4 * dpr, sizeAttenuation: false, map: dot, alphaTest: 0.5 })
-    const mGeo = new THREE.BufferGeometry().setFromPoints(Object.entries(places).filter(([id]) => id !== HOME).map(([, ll]) => sphere(ll, 1.002)))
+    const mMat = new THREE.PointsMaterial({
+      color: 0xff6a1f,
+      size: 4 * dpr,
+      sizeAttenuation: false,
+      map: dot,
+      alphaTest: 0.5,
+    })
+    const mGeo = new THREE.BufferGeometry().setFromPoints(
+      Object.entries(places)
+        .filter(([id]) => id !== HOME)
+        .map(([, ll]) => sphere(ll, 1.002)),
+    )
     spin.add(new THREE.Points(mGeo, mMat))
-    const hMat = new THREE.PointsMaterial({ color: 0xff6a1f, size: 8 * dpr, sizeAttenuation: false, map: dot, alphaTest: 0.5 })
+    const hMat = new THREE.PointsMaterial({
+      color: 0xff6a1f,
+      size: 8 * dpr,
+      sizeAttenuation: false,
+      map: dot,
+      alphaTest: 0.5,
+    })
     spin.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints([sphere(places[HOME], 1.004)]), hMat))
 
     // Silhouette: a hairline circle that stays facing the camera. Under perspective the sphere's
@@ -138,10 +168,12 @@ export default function Globe() {
     // edge dots poke out. Scale it to the true silhouette: d / sqrt(d² - 1).
     const camD = camera.position.z
     const outline = new THREE.LineLoop(
-      new THREE.BufferGeometry().setFromPoints(Array.from({ length: 129 }, (_, i) => {
-        const a = (i / 128) * Math.PI * 2
-        return new THREE.Vector3(Math.cos(a), Math.sin(a), 0)
-      })),
+      new THREE.BufferGeometry().setFromPoints(
+        Array.from({ length: 129 }, (_, i) => {
+          const a = (i / 128) * Math.PI * 2
+          return new THREE.Vector3(Math.cos(a), Math.sin(a), 0)
+        }),
+      ),
       new THREE.LineBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.35 }),
     )
     outline.scale.setScalar(camD / Math.sqrt(camD * camD - 1))
@@ -150,21 +182,28 @@ export default function Globe() {
     const applyColors = () => {
       dMat.uniforms.uColor.value.set(colorOf('--muted', '#888888'))
       const accent = colorOf('--accent', '#ff6a1f')
-      arcMat.color.set(accent); mMat.color.set(accent); hMat.color.set(accent)
+      arcMat.color.set(accent)
+      mMat.color.set(accent)
+      hMat.color.set(accent)
       outline.material.color.set(colorOf('--rule-strong', '#888888'))
     }
     applyColors()
 
     // Motion state
-    let yaw = reduce ? 0 : START_YAW, yawV = 0
-    let pitch = 0, pitchV = 0
+    let yaw = reduce ? 0 : START_YAW
+    let yawV = 0
+    let pitch = 0
+    let pitchV = 0
     let time = reduce ? 100 : 0
     let dragging = false
     const place = () => {
       spin.rotation.y = baseSpin + yaw
       tilt.rotation.x = baseTilt + pitch
     }
-    const draw = () => { place(); renderer.render(scene, camera) }
+    const draw = () => {
+      place()
+      renderer.render(scene, camera)
+    }
 
     let size = 0
     const resize = () => {
@@ -179,11 +218,15 @@ export default function Globe() {
     ro.observe(el)
 
     // Drag: horizontal spins, vertical tips a little. Touch keeps vertical page scroll (touch-action: pan-y).
-    let lastX = 0, lastY = 0, lastT = 0
+    let lastX = 0
+    let lastY = 0
+    let lastT = 0
     const down = (e) => {
       dragging = true
       el.setPointerCapture(e.pointerId)
-      lastX = e.clientX; lastY = e.clientY; lastT = performance.now()
+      lastX = e.clientX
+      lastY = e.clientY
+      lastT = performance.now()
       yawV = pitchV = 0
       el.classList.add('is-dragging')
       wake()
@@ -199,14 +242,19 @@ export default function Globe() {
       // smoothed release velocity
       yawV = yawV * 0.6 + (dx / dt) * 0.4
       pitchV = pitchV * 0.6 + (dy / dt) * 0.4
-      lastX = e.clientX; lastY = e.clientY; lastT = now
+      lastX = e.clientX
+      lastY = e.clientY
+      lastT = now
       if (reduce) draw()
     }
     const up = () => {
       if (!dragging) return
       dragging = false
       el.classList.remove('is-dragging')
-      if (reduce) { yawV = pitchV = 0; return }
+      if (reduce) {
+        yawV = pitchV = 0
+        return
+      }
       wake()
     }
     el.addEventListener('pointerdown', down)
@@ -214,21 +262,34 @@ export default function Globe() {
     el.addEventListener('pointerup', up)
     el.addEventListener('pointercancel', up)
 
-    const onTheme = () => { applyColors(); draw() }
+    const onTheme = () => {
+      applyColors()
+      draw()
+    }
     window.addEventListener('themechange', onTheme)
     const scheme = window.matchMedia('(prefers-color-scheme: dark)')
     scheme.addEventListener?.('change', onTheme)
 
     // The loop only runs while something is moving and the globe is on screen.
     const ARCS_END = 1.9 + (arcs.length - 1) * 0.12
-    let visible = false, raf = 0, last = 0
-    const settled = () => !dragging && time > ARCS_END
-      && Math.abs(yaw) < 1e-4 && Math.abs(yawV) < 1e-4 && Math.abs(pitch) < 1e-4 && Math.abs(pitchV) < 1e-4
+    let visible = false
+    let raf = 0
+    let last = 0
+    const settled = () =>
+      !dragging &&
+      time > ARCS_END &&
+      Math.abs(yaw) < 1e-4 &&
+      Math.abs(yawV) < 1e-4 &&
+      Math.abs(pitch) < 1e-4 &&
+      Math.abs(pitchV) < 1e-4
     const step = (now) => {
       raf = 0
       const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 0
       last = now
-      if (!visible || document.hidden) { last = 0; return }
+      if (!visible || document.hidden) {
+        last = 0
+        return
+      }
       time += dt
       dMat.uniforms.uTime.value = time
       arcs.forEach((g, i) => {
@@ -242,18 +303,31 @@ export default function Globe() {
         pitch += pitchV * dt
       }
       draw()
-      if (settled()) { yaw = pitch = yawV = pitchV = 0; draw(); last = 0; return }
+      if (settled()) {
+        yaw = pitch = yawV = pitchV = 0
+        draw()
+        last = 0
+        return
+      }
       raf = requestAnimationFrame(step)
     }
-    const wake = () => { if (!reduce && !raf) raf = requestAnimationFrame(step) }
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() })
+    const wake = () => {
+      if (!reduce && !raf) raf = requestAnimationFrame(step)
+    }
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible) wake()
+    })
     io.observe(el)
-    const onVis = () => { if (!document.hidden) wake() }
+    const onVis = () => {
+      if (!document.hidden) wake()
+    }
     document.addEventListener('visibilitychange', onVis)
 
     return () => {
       cancelAnimationFrame(raf)
-      io.disconnect(); ro.disconnect()
+      io.disconnect()
+      ro.disconnect()
       document.removeEventListener('visibilitychange', onVis)
       el.removeEventListener('pointerdown', down)
       el.removeEventListener('pointermove', move)
@@ -261,7 +335,10 @@ export default function Globe() {
       el.removeEventListener('pointercancel', up)
       window.removeEventListener('themechange', onTheme)
       scheme.removeEventListener?.('change', onTheme)
-      scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() })
+      scene.traverse((o) => {
+        o.geometry?.dispose()
+        o.material?.dispose()
+      })
       dot.dispose()
       renderer.dispose()
       el.removeChild(renderer.domElement)

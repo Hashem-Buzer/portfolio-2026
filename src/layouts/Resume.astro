@@ -9,9 +9,12 @@ import '../base.css'
 import { ArrowLeft, ArrowRight, Download } from 'lucide-react'
 import { content, links } from '../content'
 import { projects } from '../data/projects'
-import { roles, type Role } from '../data/roles'
+import { type Role, roles } from '../data/roles'
 
-interface Props { lang: 'en' | 'ar'; role: Role }
+interface Props {
+  lang: 'en' | 'ar'
+  role: Role
+}
 const { lang, role } = Astro.props
 const c = content[lang]
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
@@ -20,15 +23,39 @@ const at = (l: 'en' | 'ar', slug: string) => `${base}${l === 'ar' ? '/ar' : ''}/
 const otherLang = lang === 'en' ? 'ar' : 'en'
 
 const t = {
-  en: { experience: 'Experience', projects: 'Projects', skills: 'Skills', education: 'Education', recognition: 'Awards & Certifications', languages: 'Languages', also: 'Additional experience:', save: 'Save as PDF', back: 'Back to the site', other: 'Other roles' },
-  ar: { experience: 'الخبرات', projects: 'المشاريع', skills: 'المهارات', education: 'التعليم', recognition: 'الجوائز والشهادات', languages: 'اللغات', also: 'خبرات إضافية:', save: 'حفظ PDF', back: 'العودة إلى الموقع', other: 'وظائف أخرى' },
+  en: {
+    experience: 'Experience',
+    projects: 'Projects',
+    skills: 'Skills',
+    education: 'Education',
+    recognition: 'Awards & Certifications',
+    languages: 'Languages',
+    also: 'Additional experience:',
+    save: 'Save as PDF',
+    back: 'Back to the site',
+    other: 'Other roles',
+  },
+  ar: {
+    experience: 'الخبرات',
+    projects: 'المشاريع',
+    skills: 'المهارات',
+    education: 'التعليم',
+    recognition: 'الجوائز والشهادات',
+    languages: 'اللغات',
+    also: 'خبرات إضافية:',
+    save: 'حفظ PDF',
+    back: 'العودة إلى الموقع',
+    other: 'وظائف أخرى',
+  },
 }[lang]
 
 // at most four jobs in full and three points each, so the page fits one A4 sheet
-const exp = role.exp.slice(0, 4).map((id) => c.exp.find((e) => e.id === id)!).filter(Boolean)
+const exp = role.exp.slice(0, 4).flatMap((id) => c.exp.filter((e) => e.id === id))
 const also = c.exp.filter((e) => !exp.includes(e))
 // projects.ts keeps the same order in both languages, so the English title finds the index
-const proj = role.projects.map((title) => projects[lang][projects.en.findIndex((p) => p.title === title)]).filter(Boolean)
+const proj = role.projects
+  .map((title) => projects[lang][projects.en.findIndex((p) => p.title === title)])
+  .filter(Boolean)
 const bgAt = (i: number) => c.bg[i].items
 const recognition = role.recognition.map((i) => bgAt(1)[i])
 const title = role.title[lang]
@@ -72,7 +99,7 @@ const contact = [
         ))}
       </nav>
       <div class="cv-actions">
-        <a class="label" href={at(otherLang, role.slug)} hreflang={otherLang}>{c.switchTo}</a>
+        <a class="label" href={at(otherLang, role.slug)} lang={otherLang} hreflang={otherLang}>{c.switchTo}</a>
         <button type="button" class="cv-print label" onclick="window.print()"><Download size="1em" aria-hidden="true" />{t.save}</button>
       </div>
     </header>
@@ -181,6 +208,11 @@ const contact = [
   html[lang="ar"] .cv-name { font: 700 24pt/1.2 var(--font-arabic); letter-spacing: 0; }
   .cv-role { font-size: 12pt; font-weight: 500; margin-top: 1.5mm; }
   .cv-contact { display: flex; flex-wrap: wrap; gap: 0 1mm; margin-top: 3mm; color: var(--p-ink-2); font-size: 7.8pt; }
+  /* On screen the contact links are tap targets: at least 24px tall (WCAG 2.5.8). Print keeps the tight line. */
+  @media screen {
+    .cv-contact { align-items: center; }
+    .cv-contact a { display: inline-flex; align-items: center; min-height: var(--space-6); }
+  }
   .cv-summary { margin-top: 3mm; color: var(--p-ink-2); max-width: 70ch; }
 
   .cv-sec { margin-top: 2.5mm; padding-top: 1.5mm; border-top: 1px solid var(--p-line); }

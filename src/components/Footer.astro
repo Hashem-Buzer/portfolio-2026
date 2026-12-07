@@ -1,10 +1,11 @@
 ---
-// Static footer: no state, so plain Astro and no JavaScript shipped. Styles live in Chrome.css.
 import { ArrowUp } from 'lucide-react'
 import { content } from '../content'
 import './Chrome.css'
 
-interface Props { lang: 'en' | 'ar' }
+interface Props {
+  lang: 'en' | 'ar'
+}
 const { lang } = Astro.props
 const c = content[lang]
 ---

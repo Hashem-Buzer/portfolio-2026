@@ -3,50 +3,159 @@
 
 /* Glass tokens live in styles/global.css with the other theme tokens. */
 
-/* The light under the glass. Fixed, so panels slide over it while scrolling and their
-   colour shifts, but the background itself never moves. */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(40vmax 34vmax at 88% 8%, var(--pool-sun), transparent 70%),
-    radial-gradient(46vmax 40vmax at 6% 46%, var(--pool-sea), transparent 70%),
-    radial-gradient(38vmax 30vmax at 70% 96%, var(--pool-sand), transparent 70%);
+/* The colour under the glass is the aurora (aurora.css). Over it lies the water: one fixed canvas
+   (.pools in Page.astro) where water.js draws the waves the pointer leaves and the light under it. */
+.pools {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
 }
-[dir="rtl"] body::before { transform: scaleX(-1); }
 
 /* ---------- The material ---------- */
 .glass {
-  position: relative; isolation: isolate;
+  position: relative;
+  isolation: isolate;
   background: var(--glass-film), var(--glass-fill);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   border-radius: var(--r-panel);
   /* hairline, the lip of light along the bottom edge (thickness), then the drop shadow */
-  box-shadow: inset 0 0 0 1px var(--glass-line), inset 0 -1px 0 var(--glass-lip), var(--glass-shadow);
+  /* hairline, the lip of light along the bottom edge, a soft lens of light pooled in the lower
+     edge (water gathers there, like a meniscus), then the drop shadow */
+  box-shadow:
+    inset 0 0 0 1px var(--glass-line),
+    inset 0 -1px 0 var(--glass-lip),
+    inset 0 -14px 22px -18px var(--glass-lens),
+    var(--glass-shadow);
 }
 /* Rim light: bright where light hits the top edge, fading round the sides like thick glass */
 .glass::before {
-  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
   padding: 1px;
-  background: linear-gradient(160deg, var(--glass-rim), var(--glass-rim-low) 38%, transparent 60%, var(--glass-rim-low));
-  -webkit-mask: linear-gradient(var(--mask) 0 0) content-box, linear-gradient(var(--mask) 0 0);
+  background: linear-gradient(
+    160deg,
+    var(--glass-rim),
+    var(--glass-rim-low) 38%,
+    transparent 60%,
+    var(--glass-rim-low)
+  );
+  -webkit-mask:
+    linear-gradient(var(--mask) 0 0) content-box,
+    linear-gradient(var(--mask) 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(var(--mask) 0 0) content-box exclude, linear-gradient(var(--mask) 0 0);
+  mask:
+    linear-gradient(var(--mask) 0 0) content-box exclude,
+    linear-gradient(var(--mask) 0 0);
 }
 
-/* Live glass (things you can use): a soft light follows the pointer across the surface.
-   --mx/--my are set by the small script in Page.astro; @property lets them glide. */
-@property --mx { syntax: "<length>"; inherits: true; initial-value: -999px; }
-@property --my { syntax: "<length>"; inherits: true; initial-value: -999px; }
-/* z-index -1 inside the isolated panel: above the glass fill, below the text, so it never washes words out */
-.glass--live::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(220px circle at var(--mx) var(--my), var(--glass-light), transparent 70%);
-  opacity: 0; transition: opacity 200ms var(--ease-out);
+/* Spotlight: the light spot (water.js) also lifts dim text near it up to full ink, as if it lit the
+   words. Each dim element near the light gets it in its own box as --tx/--ty; elsewhere they stay far
+   off (-999px), so the text keeps its own colour. Only the fill is painted from the gradient, so icons,
+   borders and layout are untouched. */
+@property --tx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: -999px;
 }
-@media (hover: hover) and (pointer: fine) {
-  .glass--live { transition: --mx 140ms var(--ease-out), --my 140ms var(--ease-out); }
-  .glass--live:hover::after { opacity: 1; }
+@property --ty {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: -999px;
+}
+/* Scoped to has-cursor, not a media query: water.js sets it once a real mouse moves, and some
+   screens report touch even with a mouse attached. */
+html.has-cursor
+  :is(.label:not(a, button, :has(a, button)), .row-meta, .row-place, .row-points li, .bg-items li, .contact-url) {
+  background: radial-gradient(180px circle at var(--tx) var(--ty), var(--ink), currentColor 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The cursor: a small clear drop at the pointer (water.js), its fill and ring in the colour under it
+   (--cursor-c: darker on the light theme, lighter on the dark one). It swells into a lens over things
+   you can use and presses in on click. The native cursor comes back where it says something the drop can't:
+   typing, and the grab hand on the globe. Moved by transform only. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none;
+}
+html.has-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text;
+}
+html.has-cursor :is(.globe, .globe *) {
+  cursor: grab;
+}
+html.has-cursor :is(.globe.is-dragging, .globe.is-dragging *) {
+  cursor: grabbing;
+}
+.cursor {
+  --cursor-c: var(--ink);
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+  will-change: transform;
+}
+.cursor.is-in {
+  opacity: 1;
+}
+.cursor.is-native {
+  opacity: 0;
+}
+.cursor span {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cursor-c) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--cursor-c);
+  transition:
+    scale 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out);
+}
+/* over things you can use it swells into a lens; the ring stays a hairline at the larger size */
+.cursor.is-pointy span {
+  scale: 3;
+  box-shadow: inset 0 0 0 0.5px var(--cursor-c);
+}
+/* With goo (goo.js) the cursor is the goo layer's drop, which melts into the controls near it. The
+   layer is drawn white and blended with difference: the liquid is the inverse of what is under it. */
+.goo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+html.has-goo .cursor span {
+  display: none;
+}
+.cursor.is-down span {
+  scale: 0.7;
+}
+.cursor.is-pointy.is-down span {
+  scale: 2.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor span {
+    transition: none;
+  }
 }
 
 /* Small pill of the same material: chips, buttons */
@@ -55,34 +164,67 @@ body::before {
   -webkit-backdrop-filter: blur(16px) saturate(var(--glass-sat));
   backdrop-filter: blur(16px) saturate(var(--glass-sat));
   border-radius: var(--r-chip);
-  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-lip), inset 0 0 0 1px var(--glass-line), 0 1px 2px var(--shade-soft);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 -1px 0 var(--glass-lip),
+    inset 0 0 0 1px var(--glass-line),
+    0 1px 2px var(--shade-soft);
 }
 
-/* A glass surface arrives as material: blur and scale together, not a plain fade */
-@keyframes glass-in { from { opacity: 0; transform: translateY(-6px) scale(0.985); filter: blur(6px); } }
+/* A glass surface arrives as material: it settles in scale as it fades in. No filter: blurring an
+   element that has its own backdrop-filter re-renders the backdrop every frame and flickers. */
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
 
 /* ---------- Accessibility ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-chip { background: var(--glass-fill-strong); }
+  .glass,
+  .glass-chip {
+    background: var(--glass-fill-strong);
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-chip { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  body::before { display: none; }
+  .glass,
+  .glass-chip {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .pools {
+    display: none;
+  }
 }
 @media (prefers-contrast: more) {
-  .glass, .glass-chip { background: var(--ground); box-shadow: inset 0 0 0 1px var(--rule-strong); }
-  .glass::before, .glass--live::after { display: none; }
+  .glass,
+  .glass-chip {
+    background: var(--ground);
+    box-shadow: inset 0 0 0 1px var(--rule-strong);
+  }
+  .glass::before {
+    display: none;
+  }
+  :is(.label:not(a, button, :has(a, button)), .row-meta, .row-place, .row-points li, .bg-items li, .contact-url) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .glass--live { transition: none; }
-}
-
 /* Sticky glass header: anchor jumps land below it */
-html { scroll-padding-top: var(--space-24); }
+html {
+  scroll-padding-top: var(--space-24);
+}
 
-/* Panels materialize as they scroll in: blur and scale resolve together (no plain fade-up).
+/* Panels materialize as they scroll in: scale and opacity only (see glass-in on why no blur).
    Scroll-driven, so it costs no JS; browsers without view() simply show the panel. */
-@keyframes glass-materialize { from { opacity: .35; transform: scale(.97); filter: blur(8px); } }
+@keyframes glass-materialize {
+  from {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .sec .glass {

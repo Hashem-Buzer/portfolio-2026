@@ -49,7 +49,10 @@ export default function ProjectCard({ id, card, open, lit, onToggle, onEnter, on
       >
         <span className="row-title">{title}</span>
         <span className="row-meta">{meta}</span>
-        <span className="row-place"><i className="row-dot" aria-hidden="true" />{where}</span>
+        <span className="row-place">
+          <i className="row-dot" aria-hidden="true" />
+          {where}
+        </span>
         <span className="row-sign" aria-hidden="true" />
       </button>
       <motion.div
@@ -58,25 +61,27 @@ export default function ProjectCard({ id, card, open, lit, onToggle, onEnter, on
         role="region"
         aria-labelledby={rowId}
         initial={false}
-        animate={open
-          ? { height: 'auto', visibility: 'visible' }
-          : { height: 0, transitionEnd: { visibility: 'hidden' } }}
+        animate={
+          open ? { height: 'auto', visibility: 'visible' } : { height: 0, transitionEnd: { visibility: 'hidden' } }
+        }
         transition={transition}
       >
-          <motion.div
-            className="row-sheet"
-            initial={false}
-            animate={open ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, y: -6, filter: 'blur(4px)' }}
-            transition={still ? { duration: 0 } : { ...springPanel, visualDuration: open ? 0.36 : 0.2 }}
-          >
-            {desc && <p className="row-desc">{desc}</p>}
-            {points.length > 0 && (
-              <ul className="row-points">
-                {points.map((p) => <li key={p}>{p}</li>)}
-              </ul>
-            )}
-            {stack.length > 0 && <p className="row-stack label">{stack.join(' · ')}</p>}
-          </motion.div>
+        <motion.div
+          className="row-sheet"
+          initial={false}
+          animate={open ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, y: -6, filter: 'blur(4px)' }}
+          transition={still ? { duration: 0 } : { ...springPanel, visualDuration: open ? 0.36 : 0.2 }}
+        >
+          {desc && <p className="row-desc">{desc}</p>}
+          {points.length > 0 && (
+            <ul className="row-points">
+              {points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          )}
+          {stack.length > 0 && <p className="row-stack label">{stack.join(' · ')}</p>}
+        </motion.div>
       </motion.div>
     </li>
   )

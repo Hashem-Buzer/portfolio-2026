@@ -7,18 +7,9 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": [
-      "**",
-      "!**/dist",
-      "!**/.astro",
-      "!**/.vercel",
-      "!src/map.js",
-      "!src/world.js"
-    ]
+    "includes": ["**", "!**/dist", "!**/.astro", "!**/.vercel", "!src/map.js", "!src/world.js"]
   },
-  "plugins": [
-    "./.biome/plugins/no-raw-values.grit"
-  ],
+  "plugins": ["./.biome/plugins/no-raw-values.grit"],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -42,7 +33,7 @@
       "nursery": {
         "useTailwindSortedClasses": {
           "level": "warn",
-          "fix": "safe"
+          "fix": "none"
         }
       },
       "style": {
@@ -72,9 +63,18 @@
   },
   "overrides": [
     {
-      "includes": [
-        "src/components/ui/**"
-      ],
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/ui/**"],
       "linter": {
         "enabled": false
       }
