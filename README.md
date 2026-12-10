@@ -2,7 +2,7 @@
 
 A one-page bilingual portfolio with a résumé page for each role, built with Astro, React islands and Three.js. English is at `/`, Arabic (right to left) at `/ar/`, and the résumés at `/resume/<role>/` and `/ar/resume/<role>/`.
 
-Live: TODO: add the live URL after the first Vercel deploy.
+Live: https://hashem-portfolio-sigma.vercel.app
 
 ## How do I run it?
 
@@ -36,7 +36,7 @@ Other commands:
 ## How does it deploy?
 
 - Vercel builds it with `bun install` and `bun run build`, as set in `vercel.json`. The same file sets the security headers.
-- With the Vercel project connected to this GitHub repo, a merge into the production branch deploys it, and each pull request gets its own preview URL. TODO: confirm the project is connected and which branch is production (the repo's default branch is `astro-redesign`).
+- With the Vercel project connected to this GitHub repo, a merge into the production branch deploys it, and each pull request gets its own preview URL. The production branch is `astro-redesign`.
 - Check the deploy on the Vercel dashboard, then run `bun run smoke <live URL>` and `BASE_URL=<live URL> bun run test:e2e`.
 - Accounts, owners and renewal dates are in `HANDOFF.md`.
 
