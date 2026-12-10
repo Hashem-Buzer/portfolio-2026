@@ -20,7 +20,7 @@ Fill every TODO before you hand this over. Each account belongs to the site owne
 
 ## How it deploys
 
-- Vercel builds from GitHub with `bun install` and `bun run build` (see `vercel.json`).
+- Vercel builds it with `bun install` and `bun run build` (see `vercel.json`). TODO: confirm the Vercel project is connected to the GitHub repo, so a merge deploys on its own.
 - TODO: production branch on Vercel (the repo's default branch is `astro-redesign`).
 - After each deploy, run `bun run smoke <live URL>` and `BASE_URL=<live URL> bun run test:e2e`.
 
