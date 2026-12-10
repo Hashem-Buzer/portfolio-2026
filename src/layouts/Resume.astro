@@ -177,10 +177,11 @@ const contact = [
   }
   .cv-bar a, .cv-print { color: var(--ink); text-decoration: none; }
   .cv-roles { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
-  .cv-roles a { color: var(--muted); }
+  .cv-roles a { color: var(--muted); display: inline-flex; align-items: center; min-height: 24px; } /* WCAG 2.5.8 target size */
   .cv-roles a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .cv-actions { display: flex; align-items: center; gap: var(--space-4); }
   .cv-back, .cv-print { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .cv-back { min-height: 24px; }
   .cv-print {
     min-height: var(--space-8); padding: 0 var(--space-4); border-radius: 999px; cursor: pointer;
     background: var(--ink); color: var(--ground); border: 0;
