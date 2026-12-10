@@ -2,15 +2,15 @@
 
 Live: https://hashem-buzer.vercel.app
 
-Fill every TODO before you hand this over. Each account belongs to the site owner, not to the developer.
+Site owner: Hashem Buzer. He owns every account: domain, hosting and code.
 
 ## Accounts, all in the owner's name
 
 | Account | Where | Owner | Renews | Who else has access |
 |---|---|---|---|---|
-| Domain | TODO: registrar, or "none yet, using the vercel.app address" | TODO: owner name | TODO: YYYY-MM-DD | Nobody |
-| Hosting | Vercel, TODO: plan (Hobby is free) | TODO: owner name | TODO: YYYY-MM-DD, or "free plan, no renewal" | TODO: member access to deploy |
-| Code | GitHub, `Hashem-Buzer/portfolio-2026` | TODO: owner name | Free, no renewal | TODO: collaborators |
+| Domain | None yet, using the vercel.app address. No registrar | Hashem Buzer | No renewal | Nobody |
+| Hosting | Vercel, Hobby plan (free), project `hashem-buzer` | Hashem Buzer | Free plan, no renewal | Nobody. Only the owner can deploy |
+| Code | GitHub, `Hashem-Buzer/portfolio-2026`, public | Hashem Buzer | Free, no renewal | Nobody. No collaborators |
 | Fonts | Google Fonts and Fontshare, loaded from their servers | No account needed | None | None |
 
 ## Logins
@@ -26,5 +26,5 @@ Fill every TODO before you hand this over. Each account belongs to the site owne
 
 ## When it breaks
 
-- TODO: who to call, how to reach them, and how fast they answer (for example "message me; I answer in 1 working day").
-- TODO: a second contact if the first one does not answer.
+- Reach the owner, Hashem Buzer, through the contact section of the live site: https://hashem-buzer.vercel.app/#contact
+- Second contact: none yet. The owner is the only maintainer.
