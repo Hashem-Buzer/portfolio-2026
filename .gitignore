@@ -7,3 +7,7 @@ dist
 
 # Local audit screenshots and videos (large)
 wcag-audit/
+
+# Playwright output
+test-results/
+playwright-report/
