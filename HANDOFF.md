@@ -2,7 +2,7 @@
 
 Live: https://hashem-buzer.vercel.app
 
-Site owner: Hashem Buzer. He owns every account: domain, hosting and code.
+Site owner: Hashem Buzer, who owns every account: domain, hosting and code.
 
 ## Accounts, all in the owner's name
 
