@@ -1,0 +1,33 @@
+# CI: run the same checks as on a laptop for every pull request and every push to astro-redesign.
+# A red run blocks nothing by itself; it tells the reviewer a step failed and which one.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [astro-redesign]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          # same Bun as local, read from "packageManager" in package.json
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: typecheck
+        run: bun run check-types
+      # vp is Vite+ (vite-plus devDependency); bun.lock has its linux-x64 binary, so it runs on ubuntu.
+      - name: lint
+        run: bun run lint
+      - name: test
+        run: bun run test
+      # build runs astro check again, then astro build with the Vercel adapter. It only writes
+      # .vercel/output on the runner; nothing is deployed.
+      - name: build
+        run: bun run build
