@@ -1,6 +1,6 @@
 # Hand-off: Hashem Buzer portfolio
 
-Live: https://hashem-portfolio-sigma.vercel.app
+Live: https://hashem-buzer.vercel.app
 
 Fill every TODO before you hand this over. Each account belongs to the site owner, not to the developer.
 
@@ -20,7 +20,7 @@ Fill every TODO before you hand this over. Each account belongs to the site owne
 
 ## How it deploys
 
-- Vercel builds it with `bun install` and `bun run build` (see `vercel.json`). The Vercel project `hashem-portfolio` is connected to the GitHub repo, so a merge deploys on its own.
+- Vercel builds it with `bun install` and `bun run build` (see `vercel.json`). The Vercel project `hashem-buzer` is connected to the GitHub repo, so a merge deploys on its own.
 - The production branch on Vercel is `astro-redesign`, the repo's default branch.
 - After each deploy, run `bun run smoke <live URL>` and `BASE_URL=<live URL> bun run test:e2e`.
 

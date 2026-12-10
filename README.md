@@ -2,7 +2,7 @@
 
 A one-page bilingual portfolio with a résumé page for each role, built with Astro, React islands and Three.js. English is at `/`, Arabic (right to left) at `/ar/`, and the résumés at `/resume/<role>/` and `/ar/resume/<role>/`.
 
-Live: https://hashem-portfolio-sigma.vercel.app
+Live: https://hashem-buzer.vercel.app
 
 ## How do I run it?
 
